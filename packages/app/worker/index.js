@@ -26,6 +26,19 @@ const IMMUTABLE = 'public, max-age=31536000, immutable';
  */
 const UNINDEXED_PREFIXES = ['/shared/'];
 
+const LANDING_PREVIEW = `
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Alia" />
+    <meta property="og:url" content="https://alia.onl/" />
+    <meta property="og:image" content="https://alia.onl/og-image-editorial.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A person holds the large purple, flower-shaped Alia logo." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://alia.onl/og-image-editorial.jpg" />
+    <meta name="twitter:image:alt" content="A person holds the large purple, flower-shaped Alia logo." />`;
+
 /**
  * Where the gemies live (Gemies ADR 0034). alia.onl was once the agents' home too: a gemie's thread
  * (`/@pepe`), its page and editor (`/@pepe/details`, `/@pepe/edit`) and the catalogue
@@ -44,7 +57,7 @@ function toGemies(request) {
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const { pathname, search } = new URL(request.url);
     const isDocumentRequest = request.method === 'GET' || request.method === 'HEAD';
     if (isDocumentRequest && GEMIES_PATH.test(pathname)) return toGemies(request);
     const response = await env.ASSETS.fetch(request);
@@ -55,6 +68,24 @@ export default {
       const page = new Response(response.body, response);
       page.headers.set('X-Robots-Tag', 'noindex, nofollow');
       return page;
+    }
+    if (
+      request.method === 'GET' &&
+      pathname === '/' &&
+      !search &&
+      response.status === 200 &&
+      (response.headers.get('content-type') ?? '').startsWith('text/html')
+    ) {
+      // This response is the small, build-generated index.html shell from ASSETS.
+      const shell = await response.text();
+      const headers = new Headers(response.headers);
+      headers.delete('Content-Encoding');
+      headers.delete('Content-Length');
+      headers.delete('ETag');
+      return new Response(shell.replace(/<\/head>/i, `${LANDING_PREVIEW}</head>`), {
+        status: response.status,
+        headers,
+      });
     }
     if (!shared && !hashed) return response;
     // `not_found_handling` answers every miss with the app shell. Under a hashed name that is a
