@@ -62,7 +62,10 @@ export default function Root({ children }: PropsWithChildren) {
           property="twitter:description"
           content="Alia helps you get answers, explore ideas, and boost productivity. Chat with AI for work, learning, and creative inspiration."
         />
-        <meta property="twitter:image" content="https://alia.onl/og-image-editorial.jpg?v=28a5732f42" />
+        <meta
+          property="twitter:image"
+          content="https://alia.onl/og-image-editorial.jpg?v=28a5732f42"
+        />
 
         {/* Startup fallback; Bloom adopts one entry and becomes the runtime owner. */}
         <meta name="theme-color" content="#f9f2f6" media="(prefers-color-scheme: light)" />
