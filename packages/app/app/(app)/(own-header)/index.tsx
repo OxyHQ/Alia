@@ -44,7 +44,7 @@ const ChatPage = () => {
         <link rel="canonical" href="https://alia.onl/" />
         <meta property="og:title" content="Alia \ Oxy" />
         <meta property="og:description" content={t('landing.metaDescription')} />
-        <meta property="og:image" content="https://alia.onl/og-image-default.png" />
+        <meta property="og:image" content="https://alia.onl/og-image-editorial.jpg?v=28a5732f42" />
       </Head>
       {introState === 'showing' ? (
         <WelcomeIntro onDismissed={handleIntroDismissed}>

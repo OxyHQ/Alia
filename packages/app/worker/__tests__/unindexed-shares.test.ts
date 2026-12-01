@@ -28,7 +28,7 @@ describe('a shared conversation is never indexed', () => {
 
   it('only adds the generic social card to the bare root', async () => {
     expect(await (await get('/')).text()).toContain(
-      'property="og:image" content="https://alia.onl/og-image-editorial.jpg"',
+      'property="og:image" content="https://alia.onl/og-image-editorial.jpg?v=28a5732f42"',
     );
     for (const path of ['/shared/abc123', '/chat/123', '/?token=sample']) {
       expect(await (await get(path)).text()).not.toContain('og-image-editorial.jpg');

@@ -30,13 +30,13 @@ const LANDING_PREVIEW = `
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Alia" />
     <meta property="og:url" content="https://alia.onl/" />
-    <meta property="og:image" content="https://alia.onl/og-image-editorial.jpg" />
+    <meta property="og:image" content="https://alia.onl/og-image-editorial.jpg?v=28a5732f42" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A person holds the large purple, flower-shaped Alia logo." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://alia.onl/og-image-editorial.jpg" />
+    <meta name="twitter:image" content="https://alia.onl/og-image-editorial.jpg?v=28a5732f42" />
     <meta name="twitter:image:alt" content="A person holds the large purple, flower-shaped Alia logo." />`;
 
 /**
