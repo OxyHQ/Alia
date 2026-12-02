@@ -19,6 +19,7 @@ export interface CreditsInfo {
   freeCredits: number;
   freeLimit: number;
   paidCredits: number;
+  topUpCredits?: number;
   dailyRefresh: number;
   lastRefresh: string;
   /**
@@ -39,7 +40,7 @@ export function useCredits() {
     undefined,
     {
       enabled: isAuthenticated && !!subject && !!activeSessionId,
-      // No timer: the balance is the server's `credits` event on the account's realtime connection
+      // Standalone balances arrive in the server's `credits` event on the account's realtime connection
       // (`useAppRealtime`), on every device, when a turn settles, a purchase lands or a referral
       // pays; a client too far behind to catch up reads it again once. This session's last
       // balance stays in memory to be drawn meanwhile (never on disk).
