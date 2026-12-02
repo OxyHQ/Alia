@@ -201,6 +201,7 @@ export function useTransactions(limit: number = 20, offset: number = 0) {
 // ======================
 
 export function useCreateCheckout() {
+  const captureScope = useBillingActionScope();
   return useMutation({
     mutationFn: async ({
       packageId,
@@ -211,11 +212,14 @@ export function useCreateCheckout() {
       successUrl: string;
       cancelUrl: string;
     }) => {
+      const assertCurrent = captureScope();
+      assertCurrent();
       const response = await apiClient.post('/billing/checkout/credits', {
         packageId,
         successUrl,
         cancelUrl,
       });
+      assertCurrent();
       return response.data;
     },
   });
