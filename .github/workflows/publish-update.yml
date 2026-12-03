@@ -40,8 +40,10 @@ jobs:
     timeout-minutes: 30
     env:
       APP_DIR: packages/app
-      # Alia's PUBLIC client id (not a secret): the one in the manifest URL.
-      OXY_CLIENT_ID: oxy_dk_06488927793f96922ef4f366a9800547b34c6aec025fece3
+      # The update is built like the binary: the app reads no other environment (it has no
+      # variable but the optional EXPO_PUBLIC_API_URL dev override), so there is nothing to export
+      # from eas.json any more.
+      NODE_ENV: production
     steps:
       - uses: actions/checkout@v7
         with:
@@ -59,31 +61,10 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile --minimum-release-age=0 --ignore-scripts
 
-      # The update must be built with the binary's environment, so it comes from
-      # the same place oxy's android-release.yml reads it: the eas.json
-      # `production` profile's `env` (following `extends`), plus NODE_ENV.
-      - name: Build environment from eas.json
-        run: |
-          node - <<'JS' >> "$GITHUB_ENV"
-          const { readFileSync } = require('node:fs');
-          const { join } = require('node:path');
-          const eas = JSON.parse(readFileSync(join(process.env.APP_DIR, 'eas.json'), 'utf8'));
-          const resolve = (name, seen = new Set()) => {
-            const profile = eas.build?.[name];
-            if (!profile) throw new Error(`eas.json has no build profile "${name}"`);
-            if (seen.has(name)) throw new Error(`eas.json profile "${name}" extends itself`);
-            seen.add(name);
-            const base = profile.extends ? resolve(profile.extends, seen) : {};
-            return { ...base, ...profile.env };
-          };
-          for (const [key, value] of Object.entries(resolve('production'))) {
-            if (!/^[A-Z_][A-Z0-9_]*$/.test(key) || /[\r\n]/.test(String(value))) {
-              throw new Error(`eas.json env ${key} cannot be exported`);
-            }
-            console.log(`${key}=${value}`);
-          }
-          console.log('NODE_ENV=production');
-          JS
+      # Alia's PUBLIC client id (not a secret): the one in the manifest URL, read from the file the
+      # app itself reads (src/shared/platform/oxy.json), so there is one copy.
+      - name: Read the client id
+        run: echo "OXY_CLIENT_ID=$(jq -er .clientId "$APP_DIR/src/shared/platform/oxy.json")" >> "$GITHUB_ENV"
 
       - name: Publish to Oxy Updates
         working-directory: ${{ env.APP_DIR }}

@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { oxySplashScreenPlugin } from '@oxy.so/expo-splash/config';
+import oxy from './src/shared/platform/oxy.json';
 
 // App variant: a development build sits next to the production app on the SAME
 // device with a distinct applicationId/bundleId and name. Build it with
@@ -50,9 +51,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   plugins.push([
     '@oxy.so/app-preset/plugin/withOxyUpdates',
     {
-      clientId:
-        process.env.EXPO_PUBLIC_OXY_CLIENT_ID ??
-        'oxy_dk_06488927793f96922ef4f366a9800547b34c6aec025fece3',
+      clientId: oxy.clientId,
     },
   ]);
 

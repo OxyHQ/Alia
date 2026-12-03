@@ -55,9 +55,8 @@ VITE_OXY_CLIENT_ID=oxy_dk_...
 VITE_OXY_API_URL=https://api.oxy.so
 VITE_API_URL=https://api.gemies.ai
 
-# Native (Expo)
-EXPO_PUBLIC_OXY_CLIENT_ID=oxy_dk_...
-EXPO_PUBLIC_OXY_API_URL=https://api.oxy.so
+# Native (Expo) — Alia sets none: its client id and the Oxy API URL are the constants in
+# packages/app/src/shared/platform/oxy.json
 ```
 
 ## Don't
