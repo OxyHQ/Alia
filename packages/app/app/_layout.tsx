@@ -21,6 +21,7 @@ import { ALIA_ACCOUNT_QUERIES } from '@/shared/api/query-keys';
 import '@/shared/i18n';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@/shared/i18n';
 import { useI18nStore } from '@/shared/i18n/i18n-store';
+import oxy from '@/shared/platform/oxy.json';
 import { BLOOM_THEME_PERSIST_KEY, BLOOM_THEME_STORAGE } from '@/shared/platform/themePersistence';
 import { useColorScheme } from '@/shared/platform/useColorScheme';
 import 'react-native-reanimated';
@@ -33,10 +34,9 @@ export const unstable_settings = {
 
 preventNativeSplashAutoHide();
 
-const OXY_API_URL = process.env.EXPO_PUBLIC_OXY_API_URL || 'https://api.oxy.so';
-const OXY_CLIENT_ID =
-  process.env.EXPO_PUBLIC_OXY_CLIENT_ID ??
-  'oxy_dk_06488927793f96922ef4f366a9800547b34c6aec025fece3';
+// Oxy's API and Alia's public client id are not configuration: one production API, one id.
+const OXY_API_URL = oxy.apiUrl;
+const OXY_CLIENT_ID = oxy.clientId;
 const AUTH_REDIRECT_URI = Linking.createURL('/');
 
 // Before any sticker renders: on web, where the animation renderer is served from.
