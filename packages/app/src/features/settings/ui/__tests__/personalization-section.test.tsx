@@ -23,9 +23,8 @@ const { hosts } = vi.hoisted(() => ({
 const toastMock = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 
 vi.mock('react-native', async () => hosts('View', 'Text'));
-vi.mock('@oxy.so/bloom/settings-modal', async () =>
-  hosts('SettingsCard', 'SettingsRow', 'SettingsPageActions'),
-);
+vi.mock('@/shared/ui/settings-group', async () => hosts('SettingsGroup', 'SettingsItem'));
+vi.mock('@oxy.so/bloom/settings-modal', async () => hosts('SettingsPageActions'));
 vi.mock('@oxy.so/bloom/settings-modal/rows', async () => hosts('SettingsSelect'));
 vi.mock('@oxy.so/bloom/toast', () => ({ toast: toastMock }));
 vi.mock('@oxy.so/services/ui/client', () => ({
@@ -91,7 +90,7 @@ describe('PersonalizationSection', () => {
       renderer = create(<PersonalizationSection />);
     });
     const tree = renderer!;
-    expect(all(tree, 'SettingsRow').map((row) => row.props.label)).toEqual([
+    expect(all(tree, 'SettingsItem').map((row) => row.props.label)).toEqual([
       'settings.aliaLanguage.title',
       'settings.responseLength.title',
       'settings.voicePreference.title',

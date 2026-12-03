@@ -24,19 +24,21 @@ export function ListRowsSkeleton({
   className?: string;
 }) {
   return (
-    <Skeleton.Region className={className}>
-      {Array.from({ length: rows }, (_, index) => (
-        <View key={index} className="flex-row items-center gap-3 p-3">
-          {mark === 'circle' ? <Skeleton.Circle size={32} /> : null}
-          {mark === 'tile' ? <Skeleton.Box width={32} height={32} borderRadius={8} /> : null}
-          <View className="flex-1 gap-1.5">
-            <Skeleton.Box width={TITLE_WIDTHS[index % TITLE_WIDTHS.length]} height={13} />
-            {lines === 2 ? (
-              <Skeleton.Box width={LINE_WIDTHS[index % LINE_WIDTHS.length]} height={11} />
-            ) : null}
+    <Skeleton.Region>
+      <View className={className}>
+        {Array.from({ length: rows }, (_, index) => (
+          <View key={index} className="flex-row items-center gap-3 p-3">
+            {mark === 'circle' ? <Skeleton.Circle size={32} /> : null}
+            {mark === 'tile' ? <Skeleton.Box width={32} height={32} borderRadius={8} /> : null}
+            <View className="flex-1 gap-1.5">
+              <Skeleton.Box width={TITLE_WIDTHS[index % TITLE_WIDTHS.length]} height={13} />
+              {lines === 2 ? (
+                <Skeleton.Box width={LINE_WIDTHS[index % LINE_WIDTHS.length]} height={11} />
+              ) : null}
+            </View>
           </View>
-        </View>
-      ))}
+        ))}
+      </View>
     </Skeleton.Region>
   );
 }

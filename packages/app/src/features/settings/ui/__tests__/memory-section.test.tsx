@@ -27,7 +27,7 @@ const openURL = vi.hoisted(() => vi.fn());
 
 vi.mock('react-native', async () => hosts('View', 'Text'));
 vi.mock('expo-linking', () => ({ openURL }));
-vi.mock('@oxy.so/bloom/settings-modal', async () => hosts('SettingsCard', 'SettingsRow'));
+vi.mock('@/shared/ui/settings-group', async () => hosts('SettingsGroup', 'SettingsItem'));
 vi.mock('@oxy.so/bloom/switch', async () => hosts('Switch'));
 vi.mock('@oxy.so/bloom/button', async () => hosts('Button'));
 vi.mock('@oxy.so/bloom/toast', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
@@ -82,7 +82,7 @@ afterEach(() => {
 describe('Settings → Memory', () => {
   it('says memories live in Nilo and opens nilo.so', async () => {
     const tree = await render();
-    const row = all(tree, 'SettingsRow')[0]!;
+    const row = all(tree, 'SettingsItem')[0]!;
     expect(row.props.label).toBe(en.settings.assistant.memory.niloTitle);
     expect(row.props.description).toBe(en.settings.assistant.memory.niloDescription);
     const button = all(tree, 'Button')[0]!;

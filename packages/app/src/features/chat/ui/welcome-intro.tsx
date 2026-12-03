@@ -2,11 +2,18 @@ import { useTranslation } from '@/shared/i18n/use-translation';
 import { useColorScheme } from '@/shared/platform/useColorScheme';
 import { GemieAvatar, AmbientField, PARALLAX_DURATION, PARALLAX_EASE } from '@gemies/sdk';
 import { Button } from '@oxy.so/bloom/button';
-import { Text } from '@oxy.so/bloom/typography';
+import { useColorTokens } from '@oxy.so/bloom/theme';
+import { fontFamilyStyle, Text } from '@oxy.so/bloom/typography';
 import { useAuth } from '@oxy.so/services/ui/client';
 import { useScreenOnShow } from '@/shared/platform/use-screen-on-show';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Platform, View, type LayoutChangeEvent, type PointerEvent } from 'react-native';
+import {
+  Platform,
+  useWindowDimensions,
+  View,
+  type LayoutChangeEvent,
+  type PointerEvent,
+} from 'react-native';
 import Animated, {
   Easing,
   runOnJS,
@@ -86,6 +93,9 @@ export function WelcomeIntro({
 }) {
   const { t } = useTranslation();
   const { isDarkColorScheme } = useColorScheme();
+  const tokens = useColorTokens();
+  // The headline steps up on a tablet or wider window.
+  const wide = useWindowDimensions().width >= 768;
   const { signIn } = useAuth();
   // A route pushed over the intro keeps it mounted; its field stops meanwhile.
   const onShow = useScreenOnShow();
@@ -272,7 +282,18 @@ export function WelcomeIntro({
             {/* Typeface matches the chat greeting in
                 the SDK's GemieWelcomeMessage — Text's own font-sans, no
                 display face. Editorial size stays. */}
-            <Text className="text-center text-4xl font-light text-foreground md:text-5xl">
+            <Text
+              style={[
+                fontFamilyStyle('display'),
+                {
+                  fontSize: wide ? 48 : 36,
+                  lineHeight: wide ? 48 : 40,
+                  fontWeight: '300',
+                  textAlign: 'center',
+                  color: tokens.foreground,
+                },
+              ]}
+            >
               {headline.slice(0, typed)}
             </Text>
             <Caret done={typed >= headline.length} />
@@ -282,7 +303,7 @@ export function WelcomeIntro({
         <Animated.View className="w-full overflow-hidden" style={revealStyle}>
           <View className="w-full items-center gap-6" onLayout={handleBodyLayout}>
             <Animated.View style={subtitleStyle}>
-              <Text className="max-w-[520px] text-center text-muted-foreground">
+              <Text style={{ maxWidth: 520, textAlign: 'center', color: tokens.mutedForeground }}>
                 {t('welcome.intro.subtitle')}
               </Text>
             </Animated.View>

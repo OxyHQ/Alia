@@ -27,9 +27,8 @@ const { hosts } = vi.hoisted(() => ({
 const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), delete: vi.fn() }));
 
 vi.mock('react-native', async () => hosts('View', 'Text'));
-vi.mock('@oxy.so/bloom/settings-modal', async () =>
-  hosts('SettingsCard', 'SettingsRow', 'SettingsSection'),
-);
+vi.mock('@/shared/ui/settings-group', async () => hosts('SettingsGroup', 'SettingsItem'));
+vi.mock('@oxy.so/bloom/settings-modal', async () => hosts('SettingsSection'));
 vi.mock('@oxy.so/bloom/switch', async () => hosts('Switch'));
 vi.mock('@oxy.so/bloom/skeleton', async () => hosts('Box', 'Region'));
 vi.mock('@oxy.so/bloom/toast', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));

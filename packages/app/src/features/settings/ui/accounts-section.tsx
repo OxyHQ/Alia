@@ -1,6 +1,7 @@
 import { useTranslation } from '@/shared/i18n/use-translation';
+import { SettingsGroup } from '@/shared/ui/settings-group';
 import { GemieConnectedAccounts } from '@gemies/sdk/accounts';
-import { SettingsCard, SettingsSection } from '@oxy.so/bloom/settings-modal';
+import { SettingsSection } from '@oxy.so/bloom/settings-modal';
 import { View } from 'react-native';
 
 /**
@@ -13,11 +14,11 @@ export function AccountsSection() {
   const { t } = useTranslation();
   return (
     <SettingsSection label={t('gemie.accounts.title')}>
-      <SettingsCard>
+      <SettingsGroup>
         <View className="px-4">
           <GemieConnectedAccounts t={t} />
         </View>
-      </SettingsCard>
+      </SettingsGroup>
     </SettingsSection>
   );
 }

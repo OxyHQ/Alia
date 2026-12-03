@@ -1,97 +1,97 @@
 import { onlineManager, QueryClient } from '@tanstack/react-query';
-import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createAccountQueryCache } from '@/shared/api/account-query-cache';
 import { ALIA_ACCOUNT_QUERIES, EMAIL_ALERTS_MUTATION_KEY } from '@/shared/api/query-keys';
 
-// Test the exact installed SDK implementation rather than reproducing its filters.
-const require = createRequire(import.meta.url);
-const sdk = dirname(require.resolve('@oxy.so/services/package.json'));
-const { accountQueryOwnership, createAccountQueryPersistence } = require(
-  join(sdk, 'lib/commonjs/ui/hooks/accountQueryPersistence.js'),
-);
+const stored = new Map<string, string>();
+const storage = {
+  getItem: async (key: string) => stored.get(key) ?? null,
+  setItem: async (key: string, value: string) => void stored.set(key, value),
+  removeItem: async (key: string) => void stored.delete(key),
+};
+const SKILLS = ['skills', 'installed'];
 
+function launch(buster: string = ALIA_ACCOUNT_QUERIES.buster) {
+  const client = new QueryClient();
+  const cache = createAccountQueryCache({ client, storage, ...ALIA_ACCOUNT_QUERIES, buster });
+  return { client, cache };
+}
+
+/** A has skills on screen, and its app is closed. */
+async function accountALeaves() {
+  const { client, cache } = launch();
+  cache.activate('A');
+  await cache.settled();
+  client.setQueryData(SKILLS, ['A’s skill']);
+  client.setQueryData(['credits'], { balance: 10 });
+  cache.detach();
+  await cache.settled();
+}
+
+beforeEach(() => stored.clear());
 afterEach(() => onlineManager.setOnline(true));
 
-it('persists what a returning person sees first, messages bounded, and nothing that holds money', () => {
-  const client = new QueryClient();
-  const policy = accountQueryOwnership(ALIA_ACCOUNT_QUERIES);
-  const persisted = (queryKey: readonly unknown[]) =>
-    policy.persistsQuery(client.getQueryCache().build(client, { queryKey: [...queryKey] }));
-  for (const queryKey of [
-    ['conversations', { agentId: undefined, app: undefined }],
-    ['alia-agent-profile', 'a1'],
-    ['skills', 'installed'],
-    // The recent conversations' last messages, within `bounds` (`persisted-conversations.ts`).
-    ['conversation', 'c1'],
-  ]) {
-    expect(persisted(queryKey), JSON.stringify(queryKey)).toBe(true);
-  }
-  expect(ALIA_ACCOUNT_QUERIES.bounds.conversation.maxQueries).toBeGreaterThan(0);
-  for (const queryKey of [
-    ['agents', 'mine'],
-    ['billing', 'subscription', 'u1'],
-    ['credits'],
-    ['alia-shared-conversation', 'token'],
-  ]) {
-    expect(persisted(queryKey), JSON.stringify(queryKey)).toBe(false);
-  }
-  client.clear();
-});
-
-it('changes ownership only for the declared roots and the email-alert mutation key', () => {
-  const client = new QueryClient();
-  const before = accountQueryOwnership();
-  const after = accountQueryOwnership(ALIA_ACCOUNT_QUERIES);
-  for (const queryKey of [['email-alerts'], ['users'], ['unrelated']]) {
-    const query = client.getQueryCache().build(client, { queryKey });
-    expect(after.ownsQuery(query)).toBe(before.ownsQuery(query));
-    expect(after.persistsQuery(query)).toBe(before.persistsQuery(query));
-  }
-  for (const mutationKey of [undefined, ['unrelated'], EMAIL_ALERTS_MUTATION_KEY]) {
-    const mutation = client.getMutationCache().build(client, { mutationKey });
-    expect(after.ownsMutation(mutation)).toBe(mutationKey === EMAIL_ALERTS_MUTATION_KEY);
-    expect(before.ownsMutation(mutation)).toBe(false);
-  }
-  client.clear();
-});
-
-it('removes only the owned mutation when switching account', async () => {
-  const client = new QueryClient({
-    defaultOptions: { mutations: { networkMode: 'online', retry: false } },
+describe('the account’s persisted queries', () => {
+  it('draws a returning person’s skills, and nothing that holds money', async () => {
+    await accountALeaves();
+    const { client, cache } = launch();
+    cache.activate('A');
+    await cache.settled();
+    expect(client.getQueryData(SKILLS)).toEqual(['A’s skill']);
+    expect(client.getQueryData(['credits'])).toBeUndefined();
   });
-  const storage = new Map<string, string>();
-  const persistence = createAccountQueryPersistence(client, ALIA_ACCOUNT_QUERIES);
-  persistence.setStorage({
-    getItem: async (key: string) => storage.get(key) ?? null,
-    setItem: async (key: string, value: string) => {
-      storage.set(key, value);
-    },
-    removeItem: async (key: string) => {
-      storage.delete(key);
-    },
+
+  it('never shows one account’s data to another, and gives it back on the way back', async () => {
+    await accountALeaves();
+    const { client, cache } = launch();
+    cache.activate('A');
+    await cache.settled();
+    cache.activate('B');
+    // Gone before anybody renders B, not once storage answers.
+    expect(client.getQueryData(SKILLS)).toBeUndefined();
+    await cache.settled();
+    expect(client.getQueryData(SKILLS)).toBeUndefined();
+    cache.activate('A');
+    await cache.settled();
+    expect(client.getQueryData(SKILLS)).toEqual(['A’s skill']);
   });
-  persistence.attach();
-  persistence.activate('A');
-  await persistence.whenReady();
-  client.setQueryData(['unrelated'], { value: 1 });
-  onlineManager.setOnline(false);
-  const own = client
-    .getMutationCache()
-    .build(client, { mutationKey: EMAIL_ALERTS_MUTATION_KEY, mutationFn: async () => {} });
-  const other = client
-    .getMutationCache()
-    .build(client, { mutationKey: ['unrelated'], mutationFn: async () => {} });
-  const pendingOwn = own.execute({});
-  const pendingOther = other.execute({});
-  await vi.waitFor(() => expect(own.state.isPaused && other.state.isPaused).toBe(true));
-  persistence.activate('B');
-  await persistence.whenReady();
-  expect(client.getMutationCache().getAll()).not.toContain(own);
-  expect(client.getMutationCache().getAll()).toContain(other);
-  expect(client.getQueryData(['unrelated'])).toEqual({ value: 1 });
-  onlineManager.setOnline(true);
-  await Promise.all([own.continue(), other.continue(), pendingOwn, pendingOther]);
-  persistence.detach();
-  client.clear();
+
+  it('deletes what was stored and empties the client on a sign-out', async () => {
+    await accountALeaves();
+    const { client, cache } = launch();
+    cache.activate('A');
+    await cache.settled();
+    client.setQueryData(['credits'], { balance: 10 });
+    cache.activate(null);
+    await cache.settled();
+    expect(client.getQueryCache().getAll()).toEqual([]);
+    expect([...stored.keys()]).toEqual([]);
+  });
+
+  it('drops what another shape of the data wrote', async () => {
+    await accountALeaves();
+    const { client, cache } = launch('app999');
+    cache.activate('A');
+    await cache.settled();
+    expect(client.getQueryData(SKILLS)).toBeUndefined();
+    expect([...stored.keys()]).toEqual([]);
+  });
+
+  it('removes only the account’s mutation when the account changes', async () => {
+    const { client, cache } = launch();
+    cache.activate('A');
+    await cache.settled();
+    onlineManager.setOnline(false);
+    const build = (mutationKey: readonly unknown[]) =>
+      client.getMutationCache().build(client, { mutationKey, mutationFn: async () => {} });
+    const own = build(EMAIL_ALERTS_MUTATION_KEY);
+    const other = build(['unrelated']);
+    void own.execute(undefined);
+    void other.execute(undefined);
+    await vi.waitFor(() => expect(own.state.isPaused && other.state.isPaused).toBe(true));
+    cache.activate('B');
+    expect(client.getMutationCache().getAll()).toEqual([other]);
+    cache.detach();
+    client.clear();
+  });
 });

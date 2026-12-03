@@ -16,7 +16,6 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 vi.mock('@oxy.so/services/ui/client', () => ({
-  queryKeys: { accounts: { all: ['accounts'] }, sessions: { all: ['sessions'] } },
   useOxy: () => ({}),
   // The SDK reads the host's app assertion from here (ADR 0021); this host has none.
   useAppAssertion: () => ({
@@ -69,8 +68,6 @@ function seedAccountA(client: QueryClient) {
     memory: { settings: { recallEnabled: false }, preferences: { voice: 'male' } },
   });
   useLibraryStore.setState({ files: [{ _id: 'f1' } as never] });
-  client.setQueryData(['conversations'], { pages: [{ conversations: [{ id: 'c1' }] }] });
-  client.setQueryData(['accounts', 'current'], { id: 'A' });
 }
 
 function expectNothingOfA() {
@@ -99,16 +96,13 @@ describe('resetAccountSession', () => {
     expect(useUIStore.getState().rightPanelWidth).toBe(480);
   });
 
-  it('preserves the account cache Oxy already restored and resets unmanaged queries', async () => {
+  it('preserves the persisted queries the account cache restored and resets the others', async () => {
     seedAccountA(client);
-    client.setQueryData(['conversations'], { pages: [{ conversations: [{ id: 'B-chat' }] }] });
+    client.setQueryData(['skills', 'installed'], [{ _id: 'B-skill' }]);
     client.setQueryData(['credits'], { balance: 10 });
     resetAccountSession(client, 'B');
     await vi.waitFor(() => expect(client.getQueryData(['credits'])).toBeUndefined());
-    expect(client.getQueryData(['conversations'])).toEqual({
-      pages: [{ conversations: [{ id: 'B-chat' }] }],
-    });
-    expect(client.getQueryData(['accounts', 'current'])).toEqual({ id: 'A' });
+    expect(client.getQueryData(['skills', 'installed'])).toEqual([{ _id: 'B-skill' }]);
   });
 
   it('retires the epoch a read in flight for the previous account took', () => {

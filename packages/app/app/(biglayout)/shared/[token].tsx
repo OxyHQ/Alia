@@ -1,7 +1,8 @@
 import { GemieSharedConversation, type GemieChatLabels } from '@gemies/sdk';
+import { useColorTokens } from '@oxy.so/bloom/theme';
+import { Text } from '@oxy.so/bloom/typography';
 import { PageHeader } from '@oxy.so/bloom/page-header';
 import { Screen } from '@oxy.so/bloom/screen';
-import { Text } from '@oxy.so/bloom/typography';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Head from 'expo-router/head';
 import { useMemo } from 'react';
@@ -20,6 +21,7 @@ export default function SharedConversationScreen() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const router = useRouter();
   const { t, locale } = useTranslation();
+  const tokens = useColorTokens();
   const labels = useMemo<Partial<GemieChatLabels>>(() => ({ t, locale }), [t, locale]);
 
   return (
@@ -44,7 +46,16 @@ export default function SharedConversationScreen() {
             <GemieSharedConversation token={token} apiUrl={config.apiUrl} labels={labels} />
           ) : null}
         </View>
-        <Text className="px-4 py-3 text-center text-xs text-muted-foreground">
+        <Text
+          style={{
+            paddingHorizontal: 16,
+            paddingVertical: 12,
+            textAlign: 'center',
+            fontSize: 12,
+            lineHeight: 16,
+            color: tokens.mutedForeground,
+          }}
+        >
           {t('sharedConversation.footer')}
         </Text>
       </Screen>

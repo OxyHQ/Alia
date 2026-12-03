@@ -312,7 +312,7 @@ function TierSummary({ tier, props }: { tier: PricingTier; props: PlanGridProps 
         appearance={emphasised ? 'solid' : 'outline'}
         tone={emphasised ? 'accent' : 'neutral'}
         size="sm"
-        className="w-full"
+        fullWidth
         onPress={() => onSubscribe(tier.id)}
         disabled={
           button.disabled ||

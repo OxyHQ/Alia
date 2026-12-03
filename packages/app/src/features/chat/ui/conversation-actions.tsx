@@ -1,14 +1,13 @@
 import { buildConversationMarkdown, exportFilename } from '@gemies/sdk/model';
 import type { GemieChatState } from '@gemies/sdk';
-import { useDeleteConversation, useShareConversation } from '@gemies/sdk/runtime';
+import { heldConversation, useDeleteConversation, useShareConversation } from '@gemies/sdk/runtime';
+import { useStore as useDataStore, withStore } from '@oxy.so/bloom-data';
 import { confirm } from '@oxy.so/bloom/surfaces';
 import { toast } from '@oxy.so/bloom/toast';
-import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { deliverMarkdownFile, deliverShareLink } from '@/features/chat/runtime/conversation-share';
 import { ChatHeaderActions } from '@/features/chat/ui/chat-header-actions';
-import { queryKeys } from '@/shared/api/query-keys';
 import { useTranslation } from '@/shared/i18n/use-translation';
 
 interface ConversationActionsProps {
@@ -29,21 +28,25 @@ const hasStatus = (error: unknown, status: number): boolean =>
  */
 export function ConversationActions({ chat, shareable = true }: ConversationActionsProps) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
+  const store = useDataStore();
   const router = useRouter();
   const { conversationId, getMessages, clearMessages, openSearch } = chat;
 
+  /** The title as the account's store holds it now: no subscription of its own. */
+  const heldTitle = useCallback(
+    (id: string) =>
+      withStore(store, () => heldConversation(id))?.title?.trim() || t('chat.newChat'),
+    [store, t],
+  );
+
   /**
-   * Export the conversation as a Markdown document. The title is read out of the query cache at
-   * the moment of the export: the `alia.title` frame writes the generated title into the same key,
-   * so this sees it without a subscription of its own.
+   * Export the conversation as a Markdown document. The title is read out of the account's store at
+   * the moment of the export: the `alia.title` frame writes the generated title into the same
+   * record, so this sees it without a subscription of its own.
    */
   const handleExport = useCallback(() => {
     if (conversationId === undefined) return;
-    const cached = queryClient.getQueryData<{ title?: string }>(
-      queryKeys.conversations.detail(conversationId),
-    );
-    const title = cached?.title?.trim() || t('chat.newChat');
+    const title = heldTitle(conversationId);
     const exportedAt = new Date();
     const markdown = buildConversationMarkdown({
       title,
@@ -54,7 +57,7 @@ export function ConversationActions({ chat, shareable = true }: ConversationActi
     deliverMarkdownFile(exportFilename(title, exportedAt), markdown, title).catch(() => {
       toast.error(t('chat.exportFailed'));
     });
-  }, [queryClient, conversationId, getMessages, t]);
+  }, [heldTitle, conversationId, getMessages, t]);
 
   /**
    * Share the conversation: mint its read-only link (`POST /v1/conversations/:id/share`, 24 hours)
@@ -73,10 +76,7 @@ export function ConversationActions({ chat, shareable = true }: ConversationActi
       toast.error(t('chat.shareFailed'));
       return;
     }
-    const cached = queryClient.getQueryData<{ title?: string }>(
-      queryKeys.conversations.detail(conversationId),
-    );
-    const title = cached?.title?.trim() || t('chat.newChat');
+    const title = heldTitle(conversationId);
     try {
       const outcome = await deliverShareLink(url, title, t('chatHeader.shareText'));
       if (outcome === 'copied') {
@@ -87,7 +87,7 @@ export function ConversationActions({ chat, shareable = true }: ConversationActi
     } catch {
       toast.error(t('chatHeader.shareDeliverFailed'));
     }
-  }, [share, conversationId, queryClient, t]);
+  }, [share, conversationId, heldTitle, t]);
 
   /** End the conversation's link: whoever holds it can no longer read the conversation. */
   const handleStopSharing = useCallback(async () => {
@@ -119,7 +119,7 @@ export function ConversationActions({ chat, shareable = true }: ConversationActi
     });
     if (!ok) return;
     try {
-      await deleteConversation.mutateAsync(conversationId);
+      await deleteConversation.run(conversationId);
       router.replace('/');
     } catch {
       // Reported by `useDeleteConversation`'s own error toast.

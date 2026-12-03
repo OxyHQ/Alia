@@ -27,32 +27,32 @@ la pantalla ocupa su sitio desde el primer fotograma y nada se mueve cuando lleg
 
 ## Por qué es rápido de verdad
 
-- **Caché persistida por cuenta** (`ALIA_ACCOUNT_QUERIES`, `src/shared/api/query-keys.ts`): las
-  listas que ve primero quien vuelve (las conversaciones del sidebar, el perfil de un gemie que el
-  chat dibuja, las skills) se guardan por cuenta y se pintan al abrir, mientras
-  se refrescan detrás. No se persisten la facturación ni nada firmado. Otra cuenta no puede hidratarlas y cerrar sesión las borra (lo hace Oxy);
-  `useAccountLifecycle` descarta las consultas de Alia al cambiar de cuenta.
-- **Los mensajes recientes de las conversaciones recientes también**, acotados
-  (`src/shared/api/persisted-conversations.ts`): las 20 conversaciones actualizadas más
-  recientemente, de cada una sus últimos 40 mensajes, como mucho 150 KB por conversación, solo
-  texto (una imagen puede ser un data URL o una URL firmada que caduca) y nunca un turno que se
-  está emitiendo o que el servidor aún no guardó. Las demás no se escriben y salen de memoria si
-  nadie las mira. Volver a una conversación la pinta al instante y la refresca detrás. Van en la
-  caché de la cuenta, como el resto: nunca las lee otra cuenta del dispositivo (Alia, Mention y
-  Commons comparten UID en Android, así que la clave es la cuenta, no la app), un cambio de cuenta
-  las saca de memoria y cerrar sesión las borra.
-- **La caché sobrevive a los despliegues**: `ALIA_ACCOUNT_QUERIES.dataVersion` es
-  `PERSISTED_DATA_STAMP` (`src/shared/api/persisted-data-version.ts`: la versión de la forma de lo
-  persistido más la de `@gemies/sdk`). `@oxy.so/services` solo tira la caché cuando cambia ese
-  sello o su propia versión. Si cambia un tipo de lo persistido, `__tests__/persisted-data-version.test.ts`
+- **Persistido por cuenta en `@gemies/sdk`**: las conversaciones y sus listas, las colecciones
+  (carpetas, proyectos, fijados, favoritos) y el perfil de un gemie viven en el almacén de la cuenta
+  (`@oxy.so/bloom-data`: un fichero SQLite por cuenta en el dispositivo, una base IndexedDB en web),
+  que abre `OxyProvider`. De los mensajes se guardan, acotados, los de las 20 conversaciones escritas
+  más recientemente: sus últimos 40 mensajes terminados, solo texto y como mucho 150 KB por
+  conversación. Al cambiar de cuenta se abre el almacén de la nueva; cerrar sesión borra el de la que
+  sale.
+- **Caché persistida de Alia** (`ALIA_ACCOUNT_QUERIES`, `src/shared/api/query-keys.ts`): las skills,
+  lo único de React Query que se guarda. `src/shared/api/account-query-cache.ts` las escribe por
+  cuenta, las restaura al abrir y, al cambiar de cuenta, las saca de memoria antes de que se pinte
+  la siguiente; cerrar sesión borra lo guardado y vacía el cliente. No se persisten la facturación
+  ni nada firmado, y `useAccountLifecycle` reinicia el resto de consultas.
+- **El cliente de React Query es de la app** (`AliaQueryProvider`,
+  `src/shared/api/query-provider.tsx`, por encima de `OxyProvider`): `@oxy.so/services` 15 ya no usa
+  React Query.
+- **La caché sobrevive a los despliegues**: su sello es `PERSISTED_DATA_STAMP`
+  (`src/shared/api/persisted-data-version.ts`, la versión de la forma de lo persistido) y solo se
+  tira cuando cambia. Si cambia un tipo de lo persistido, `__tests__/persisted-data-version.test.ts`
   falla hasta que se sube la versión: un olvido es un test rojo, no una pantalla rota.
 - **Prefetch por intención**: pasar el ratón o pulsar una fila del sidebar lee su conversación
   (`usePrefetchConversation`).
 - **Resultados previos a la vista** (`placeholderData: keepPreviousData`) al cambiar de búsqueda o
   categoría en el catálogo de skills.
-- **La caché vive tanto en memoria como en disco**: `@oxy.so/services` 14.19.3 da a las raíces
-  persistidas `gcTime: Infinity`. Antes salían de memoria a la media hora sin mirarlas, y con
-  ellas del siguiente snapshot, así que «persistido» era «visto en la última media hora».
+- **La caché vive tanto en memoria como en disco**: las raíces persistidas tienen
+  `gcTime: Infinity`, o saldrían de memoria a la media hora sin mirarlas y, con ella, del siguiente
+  snapshot.
 - **Facturación, créditos y derechos** se piden de nuevo en cada montaje (`staleTime: 0`) y nunca
   se escriben a disco (un estado de pago no se muestra de la semana pasada), pero la última
   respuesta de esta sesión se dibuja mientras tanto, en vez de un esqueleto en cada visita.

@@ -30,20 +30,19 @@ export function CommandPalette() {
   const [query, setQuery] = React.useState('');
   const router = useRouter();
   const { t } = useTranslation();
-  const { data: conversationsData } = useConversations();
+  const { conversations: held } = useConversations();
   const toggleShortcutsDialog = useUIStore((s) => s.toggleShortcutsDialog);
   const favoriteIds = useConversationCollections().favorites;
 
   const conversations = React.useMemo(() => {
-    if (!conversationsData?.pages) return [];
     // Alia's chats, as the sidebar lists them: the gemies' conversations live in Gemies.
-    const all = conversationsData.pages.flatMap((page) => page.conversations).filter(isAliaChat);
+    const all = held.filter(isAliaChat);
     // At rest the palette is a shortlist of what you were just doing; once
     // there is a query it searches far wider.
     return query.trim()
       ? all.slice(0, SEARCHABLE_CONVERSATIONS)
       : all.slice(0, RESTING_CONVERSATIONS);
-  }, [conversationsData, query]);
+  }, [held, query]);
 
   const runCommand = React.useCallback((command: () => void) => {
     setOpen(false);

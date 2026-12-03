@@ -8,13 +8,15 @@ import { View } from 'react-native';
  */
 export function StatusSkeleton() {
   return (
-    <Skeleton.Region className="items-center gap-4 py-8">
-      <Skeleton.Circle size={64} />
-      <View className="items-center gap-2">
-        <Skeleton.Box width={200} height={18} />
-        <Skeleton.Box width={260} height={13} />
+    <Skeleton.Region>
+      <View className="items-center gap-4 py-8">
+        <Skeleton.Circle size={64} />
+        <View className="items-center gap-2">
+          <Skeleton.Box width={200} height={18} />
+          <Skeleton.Box width={260} height={13} />
+        </View>
+        <Skeleton.Pill size={40} />
       </View>
-      <Skeleton.Pill size={40} />
     </Skeleton.Region>
   );
 }
@@ -25,10 +27,12 @@ export function StatusSkeleton() {
  */
 export function CardsSkeleton({ count = 3, height = 360 }: { count?: number; height?: number }) {
   return (
-    <Skeleton.Region className="flex-row flex-wrap justify-center gap-4 py-4">
-      {Array.from({ length: count }, (_, index) => (
-        <Skeleton.Box key={index} width={280} height={height} borderRadius={24} />
-      ))}
+    <Skeleton.Region>
+      <View className="flex-row flex-wrap justify-center gap-4 py-4">
+        {Array.from({ length: count }, (_, index) => (
+          <Skeleton.Box key={index} width={280} height={height} borderRadius={24} />
+        ))}
+      </View>
     </Skeleton.Region>
   );
 }

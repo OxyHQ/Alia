@@ -54,14 +54,6 @@ vi.mock('@/features/skills/runtime/use-skills', () => ({
   useInstallSkill: () => hooks.install,
 }));
 
-vi.mock('@oxy.so/bloom/button-group', async () => {
-  const ReactModule = await import('react');
-  const host =
-    (name: string) =>
-    ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) =>
-      ReactModule.createElement(name, props, children);
-  return { ButtonGroup: host('ButtonGroup'), ButtonGroupItem: host('ButtonGroupItem') };
-});
 vi.mock('expo-router', () => ({
   // The header is the layout's; the page only declares it.
   Stack: { Screen: () => null },
@@ -145,14 +137,15 @@ vi.mock('@oxy.so/bloom/typography', async () => {
 });
 vi.mock('@oxy.so/bloom/button', async () => {
   const ReactModule = await import('react');
-  return {
-    Button: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) =>
-      ReactModule.createElement(
-        'Button',
-        props,
-        typeof children === 'string' ? ReactModule.createElement('Text', null, children) : children,
-      ),
-  };
+  const Button = ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) =>
+    ReactModule.createElement(
+      'Button',
+      props,
+      typeof children === 'string' ? ReactModule.createElement('Text', null, children) : children,
+    );
+  const Group = ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) =>
+    ReactModule.createElement('ButtonGroup', props, children);
+  return { Button: Object.assign(Button, { Group }) };
 });
 // The search box is Bloom's `Search`; the test types into it as `Input`.
 vi.mock('@oxy.so/bloom/search', async () => {

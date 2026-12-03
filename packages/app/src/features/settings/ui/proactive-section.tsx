@@ -1,7 +1,8 @@
 import { useEmailAlerts } from '@/features/notifications/runtime/use-email-alerts';
 import { SettingsRowsSkeleton } from '@/shared/ui/skeletons';
 import { useTranslation } from '@/shared/i18n/use-translation';
-import { SettingsCard, SettingsRow, SettingsSection } from '@oxy.so/bloom/settings-modal';
+import { SettingsGroup, SettingsItem } from '@/shared/ui/settings-group';
+import { SettingsSection } from '@oxy.so/bloom/settings-modal';
 import { Switch } from '@oxy.so/bloom/switch';
 import { View } from 'react-native';
 
@@ -24,17 +25,17 @@ export function ProactiveSection() {
   }
   if (failed || !alerts) {
     return (
-      <SettingsCard>
-        <SettingsRow label={t(`${K}.loadFailed`)} />
-      </SettingsCard>
+      <SettingsGroup>
+        <SettingsItem label={t(`${K}.loadFailed`)} />
+      </SettingsGroup>
     );
   }
 
   return (
     <View className="w-full gap-6">
       <SettingsSection label={t(`${K}.emailTitle`)}>
-        <SettingsCard>
-          <SettingsRow
+        <SettingsGroup>
+          <SettingsItem
             label={t(`${K}.aliaEmailLabel`)}
             description={t(`${K}.aliaEmailDescription`)}
           >
@@ -43,13 +44,13 @@ export function ProactiveSection() {
               checked={alerts.alia.enabled}
               onCheckedChange={setEnabled}
             />
-          </SettingsRow>
-        </SettingsCard>
+          </SettingsItem>
+        </SettingsGroup>
       </SettingsSection>
 
-      <SettingsCard>
-        <SettingsRow label={t(`${K}.limitsLabel`)} description={t(`${K}.limitsDescription`)} />
-      </SettingsCard>
+      <SettingsGroup>
+        <SettingsItem label={t(`${K}.limitsLabel`)} description={t(`${K}.limitsDescription`)} />
+      </SettingsGroup>
     </View>
   );
 }

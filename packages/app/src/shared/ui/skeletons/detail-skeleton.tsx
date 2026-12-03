@@ -8,22 +8,24 @@ import { View } from 'react-native';
  */
 export function DetailSkeleton({ paragraphs = 3 }: { paragraphs?: number }) {
   return (
-    <Skeleton.Region className="gap-6 p-4">
-      <View className="flex-row items-center gap-4">
-        <Skeleton.Circle size={64} />
-        <View className="flex-1 gap-2">
-          <Skeleton.Box width="50%" height={20} />
-          <Skeleton.Box width="30%" height={14} />
-        </View>
-      </View>
-      <View className="gap-4">
-        {Array.from({ length: paragraphs }, (_, index) => (
-          <View key={index} className="gap-2">
-            <Skeleton.Box width="100%" height={13} />
-            <Skeleton.Box width="94%" height={13} />
-            <Skeleton.Box width={index % 2 === 0 ? '62%' : '48%'} height={13} />
+    <Skeleton.Region>
+      <View className="gap-6 p-4">
+        <View className="flex-row items-center gap-4">
+          <Skeleton.Circle size={64} />
+          <View className="flex-1 gap-2">
+            <Skeleton.Box width="50%" height={20} />
+            <Skeleton.Box width="30%" height={14} />
           </View>
-        ))}
+        </View>
+        <View className="gap-4">
+          {Array.from({ length: paragraphs }, (_, index) => (
+            <View key={index} className="gap-2">
+              <Skeleton.Box width="100%" height={13} />
+              <Skeleton.Box width="94%" height={13} />
+              <Skeleton.Box width={index % 2 === 0 ? '62%' : '48%'} height={13} />
+            </View>
+          ))}
+        </View>
       </View>
     </Skeleton.Region>
   );

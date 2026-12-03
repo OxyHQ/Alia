@@ -666,7 +666,18 @@
     "shareFailed": "Couldn't create the share link.",
     "sharedFailed": "Couldn't load this conversation.",
     "sharedGone": "This shared conversation is no longer available.",
-    "taskUnfinished": "%{name} couldn't finish this task."
+    "taskUnfinished": "%{name} couldn't finish this task.",
+    "approval": {
+      "allow": "Allow",
+      "deny": "Deny",
+      "resolved": {
+        "allow": "%{tool}: allowed",
+        "deny": "%{tool}: denied",
+        "expired": "%{tool}: timed out"
+      },
+      "sendFailed": "Your answer couldn't be sent. Try again.",
+      "title": "%{agent} wants to run %{tool}"
+    }
   },
   "credits": {
     "title": "Credits",
