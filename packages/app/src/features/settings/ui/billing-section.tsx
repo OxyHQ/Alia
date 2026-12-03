@@ -44,7 +44,8 @@ export function BillingSection({ success }: BillingSectionProps) {
   const { data: creditsInfo, isLoading, refetch } = useCredits();
   const { data: subscription, refetch: refetchSubscription } = useSubscription();
   const { data: transactionsData, refetch: refetchTransactions } = useTransactions(10, 0);
-  const { data: packages = [] } = useCreditPackages();
+  const { data: creditPackages } = useCreditPackages();
+  const packages = creditPackages?.packages ?? [];
   const { data: creditPrice } = useCreditPrice();
   const cancelSubscriptionMutation = useCancelSubscription();
   const createPortalMutation = useCreatePortalSession();
@@ -114,7 +115,8 @@ export function BillingSection({ success }: BillingSectionProps) {
   };
 
   const isSubscribed = subscription && subscription.status === 'active';
-  const freeCredits = creditsInfo ? creditsInfo.freeCredits : 0;
+  const freeCredits = creditsInfo?.freeCredits ?? 0;
+  const paidCredits = (creditsInfo?.paidCredits ?? 0) + (creditsInfo?.topUpCredits ?? 0);
 
   const handlePurchaseCredits = async (packageId: string) => {
     try {
@@ -256,16 +258,12 @@ export function BillingSection({ success }: BillingSectionProps) {
             <SettingsValueField>{`${freeCredits.toLocaleString()} / ${creditsInfo.freeLimit.toLocaleString()}`}</SettingsValueField>
           ),
         },
-        ...(creditsInfo.paidCredits > 0
+        ...(paidCredits > 0
           ? [
               {
                 key: 'paid',
                 label: t('credits.paidCredits'),
-                control: (
-                  <SettingsValueField>
-                    {creditsInfo.paidCredits.toLocaleString()}
-                  </SettingsValueField>
-                ),
+                control: <SettingsValueField>{paidCredits.toLocaleString()}</SettingsValueField>,
               },
             ]
           : []),
@@ -365,44 +363,48 @@ export function BillingSection({ success }: BillingSectionProps) {
             </Button>
           ),
         })),
-        {
-          key: 'custom',
-          label: t('billing.customAmount'),
-          description:
-            parsedCustomCredits > 0
-              ? t('settings.account.billing.customCredits', {
-                  count: parsedCustomCredits.toLocaleString(),
-                })
-              : undefined,
-          control: (
-            <SettingsTextField
-              label={t('billing.customAmountPlaceholder')}
-              value={customCredits}
-              onCommit={(text) => setCustomCredits(text.replace(/[^0-9]/g, ''))}
-              placeholder={t('billing.customAmountPlaceholder')}
-              keyboardType="numeric"
-              autoComplete="off"
-              showSavedToast={false}
-            />
-          ),
-        },
-        {
-          key: 'custom-buy',
-          label: t('billing.buy'),
-          description: customPriceCents > 0 ? dollars(customPriceCents) : undefined,
-          control: (
-            <Button
-              size="sm"
-              appearance="outline"
-              tone="neutral"
-              onPress={handleCustomPurchase}
-              disabled={!canBuyCustom || createCustomCheckoutMutation.isPending}
-              loading={createCustomCheckoutMutation.isPending}
-            >
-              {customPriceCents > 0 ? dollars(customPriceCents) : t('billing.buy')}
-            </Button>
-          ),
-        },
+        ...(creditPackages?.source === 'oxy_one'
+          ? []
+          : [
+              {
+                key: 'custom',
+                label: t('billing.customAmount'),
+                description:
+                  parsedCustomCredits > 0
+                    ? t('settings.account.billing.customCredits', {
+                        count: parsedCustomCredits.toLocaleString(),
+                      })
+                    : undefined,
+                control: (
+                  <SettingsTextField
+                    label={t('billing.customAmountPlaceholder')}
+                    value={customCredits}
+                    onCommit={(text) => setCustomCredits(text.replace(/[^0-9]/g, ''))}
+                    placeholder={t('billing.customAmountPlaceholder')}
+                    keyboardType="numeric"
+                    autoComplete="off"
+                    showSavedToast={false}
+                  />
+                ),
+              },
+              {
+                key: 'custom-buy',
+                label: t('billing.buy'),
+                description: customPriceCents > 0 ? dollars(customPriceCents) : undefined,
+                control: (
+                  <Button
+                    size="sm"
+                    appearance="outline"
+                    tone="neutral"
+                    onPress={handleCustomPurchase}
+                    disabled={!canBuyCustom || createCustomCheckoutMutation.isPending}
+                    loading={createCustomCheckoutMutation.isPending}
+                  >
+                    {customPriceCents > 0 ? dollars(customPriceCents) : t('billing.buy')}
+                  </Button>
+                ),
+              },
+            ]),
       ],
     });
   }

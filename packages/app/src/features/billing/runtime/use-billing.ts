@@ -92,21 +92,14 @@ export interface Transaction {
 // Credit Packages
 // ======================
 
-async function fetchPackages(): Promise<CreditPackage[]> {
-  const response = await apiClient.get('/billing/packages');
-  return response.data.packages;
-}
-
 export function useCreditPackages() {
-  const { isAuthenticated } = useOxy();
-
-  return useQuery({
-    queryKey: queryKeys.billing.packages,
-    queryFn: fetchPackages,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    retry: 2,
-    enabled: isAuthenticated,
-  });
+  const { isAuthenticated, user, activeSessionId } = useOxy();
+  return useAuthQuery<{ packages: CreditPackage[]; source?: 'oxy_one' }>(
+    [...queryKeys.billing.packages, user?.id, activeSessionId],
+    '/billing/packages',
+    undefined,
+    { enabled: isAuthenticated && !!user?.id && !!activeSessionId, retry: 2 },
+  );
 }
 
 // ======================
@@ -208,6 +201,7 @@ export function useTransactions(limit: number = 20, offset: number = 0) {
 // ======================
 
 export function useCreateCheckout() {
+  const captureScope = useBillingActionScope();
   return useMutation({
     mutationFn: async ({
       packageId,
@@ -218,11 +212,14 @@ export function useCreateCheckout() {
       successUrl: string;
       cancelUrl: string;
     }) => {
+      const assertCurrent = captureScope();
+      assertCurrent();
       const response = await apiClient.post('/billing/checkout/credits', {
         packageId,
         successUrl,
         cancelUrl,
       });
+      assertCurrent();
       return response.data;
     },
   });
