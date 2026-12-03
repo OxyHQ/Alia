@@ -36,6 +36,7 @@ export function reactNativeModule(platform: { OS: string }) {
       visible === false ? null : React.createElement('Modal', props, children as React.ReactNode),
     TextInput: host('TextInput'),
     ScrollView: host('ScrollView'),
+    FlatList: host('FlatList'),
     // A render-prop child is called as React Native calls it, at rest.
     Pressable: ({ children, ...props }: Props) =>
       React.createElement(
@@ -84,6 +85,7 @@ export function reactNativeModule(platform: { OS: string }) {
     BackHandler: { addEventListener: () => subscription },
     Animated: {
       View: host('View'),
+      createAnimatedComponent: <T,>(component: T) => component,
       Value: class {
         constructor(public value: number) {}
         setValue() {}

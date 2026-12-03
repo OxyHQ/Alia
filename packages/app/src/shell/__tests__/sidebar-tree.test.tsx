@@ -61,10 +61,6 @@ vi.mock('expo-router', () => ({
   usePathname: () => '/',
 }));
 
-vi.mock('@tanstack/react-query', () => ({
-  useQueryClient: () => ({ getQueryData: vi.fn(), setQueryData: vi.fn(), prefetchQuery: vi.fn() }),
-}));
-
 vi.mock('@oxy.so/services/ui/client', () => ({
   ProfileButton: () => null,
   useAuth: () => ({ signIn: vi.fn() }),
@@ -157,16 +153,18 @@ vi.mock('@/features/projects/runtime/collections', async () => {
 vi.mock('@gemies/sdk/runtime', async () => ({
   ...(await import('../../../../../node_modules/@gemies/sdk/src/runtime/conversation-store')),
   useConversations: () => ({
-    data: state.isLoading ? undefined : { pages: [{ conversations: state.conversations }] },
-    fetchNextPage: vi.fn(),
-    hasNextPage: false,
-    isFetchingNextPage: state.isFetchingNextPage,
-    isFetchNextPageError: false,
-    isPending: state.isLoading,
+    conversations: state.isLoading ? [] : state.conversations,
+    list: state.isLoading ? undefined : {},
+    status: state.isLoading ? 'loading' : 'success',
+    isLoading: state.isLoading,
+    // A next page that is under way never lands: `more` stays pending.
+    hasMore: state.isFetchingNextPage,
+    more: () => new Promise<void>(() => {}),
+    refresh: vi.fn(),
   }),
   usePrefetchConversation: () => vi.fn(),
-  useDeleteConversation: () => ({ mutateAsync: vi.fn() }),
-  useRenameConversation: () => ({ mutate: vi.fn() }),
+  useDeleteConversation: () => ({ run: vi.fn(async () => undefined) }),
+  useRenameConversation: () => ({ run: vi.fn(async () => undefined) }),
 }));
 vi.mock('@oxy.so/bloom/toast', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock('@oxy.so/bloom/textarea', async () => {
@@ -315,7 +313,8 @@ import { useStore } from '@/features/chat/runtime/global-store';
 const NOW = new Date();
 
 function chat(id: string): Record<string, unknown> {
-  return { id, title: id, createdAt: NOW, updatedAt: NOW, messages: [], agentId: null };
+  const at = NOW.toISOString();
+  return { id, title: id, createdAt: at, updatedAt: at, messages: [], agentId: null };
 }
 
 let renderer: ReactTestRenderer;
@@ -470,6 +469,16 @@ describe('the sidebar list', () => {
   it('shows two more ghost rows, not a spinner or a line of text, while the next page of chats loads', async () => {
     state.isFetchingNextPage = true;
     await mount();
+    // Scrolled to the end of what is loaded, which asks for the next page.
+    await act(async () => {
+      state.sidebarProps!.onScroll({
+        nativeEvent: {
+          layoutMeasurement: { height: 500 },
+          contentOffset: { y: 500 },
+          contentSize: { height: 1000 },
+        },
+      });
+    });
     expect(renderer.root.findAll((node) => is(node, 'Loading'))).toHaveLength(0);
     expect(renderer.root.findAllByType('SkeletonBox' as any)).toHaveLength(2);
   });

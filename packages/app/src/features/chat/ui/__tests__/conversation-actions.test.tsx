@@ -35,6 +35,7 @@ vi.mock('@gemies/sdk/model', () => ({
   exportFilename: (title: string) => `${title}.md`,
 }));
 vi.mock('@gemies/sdk/runtime', () => ({
+  heldConversation: () => world.cachedTitle && { title: world.cachedTitle },
   useShareConversation: () => ({
     share: async (id: string) => {
       if (world.shareFails) throw new Error('refused');
@@ -48,7 +49,7 @@ vi.mock('@gemies/sdk/runtime', () => ({
     },
   }),
   useDeleteConversation: () => ({
-    mutateAsync: async (id: string) => {
+    run: async (id: string) => {
       if (world.deleteFails) throw new Error('refused');
       world.deleted.push(id);
     },
@@ -61,8 +62,9 @@ vi.mock('@oxy.so/bloom/toast', () => ({
     success: (message: string) => world.toastSuccesses.push(message),
   }),
 }));
-vi.mock('@tanstack/react-query', () => ({
-  useQueryClient: () => ({ getQueryData: () => world.cachedTitle && { title: world.cachedTitle } }),
+vi.mock('@oxy.so/bloom-data', () => ({
+  useStore: () => ({}),
+  withStore: (_store: unknown, read: () => unknown) => read(),
 }));
 vi.mock('expo-router', () => ({
   useRouter: () => ({ replace: (path: string) => world.replaced.push(path) }),

@@ -1,4 +1,4 @@
-import { SettingsCard } from '@oxy.so/bloom/settings-modal';
+import { SettingsGroup } from '@/shared/ui/settings-group';
 import * as Skeleton from '@oxy.so/bloom/skeleton';
 import { View } from 'react-native';
 
@@ -31,17 +31,19 @@ function SettingsSkeletonRows({
 }) {
   return (
     <Skeleton.Region>
-      {Array.from({ length: rows }, (_, index) => (
-        <View
-          key={index}
-          className={`min-h-[52px] flex-row items-center justify-between gap-4 py-2.5 pr-2.5 ${
-            index === rows - 1 ? '' : 'border-b border-border'
-          }`}
-        >
-          <Skeleton.Box width={LABEL_WIDTHS[index % LABEL_WIDTHS.length]} height={14} />
-          <ControlShape shape={control} />
-        </View>
-      ))}
+      <View className="pl-3">
+        {Array.from({ length: rows }, (_, index) => (
+          <View
+            key={index}
+            className={`min-h-[52px] flex-row items-center justify-between gap-4 py-2.5 pr-2.5 ${
+              index === rows - 1 ? '' : 'border-b border-border'
+            }`}
+          >
+            <Skeleton.Box width={LABEL_WIDTHS[index % LABEL_WIDTHS.length]} height={14} />
+            <ControlShape shape={control} />
+          </View>
+        ))}
+      </View>
     </Skeleton.Region>
   );
 }
@@ -49,8 +51,8 @@ function SettingsSkeletonRows({
 /** A whole settings card of {@link SettingsSkeletonRows}. */
 export function SettingsRowsSkeleton(props: { rows?: number; control?: SettingsControlShape }) {
   return (
-    <SettingsCard>
+    <SettingsGroup>
       <SettingsSkeletonRows {...props} />
-    </SettingsCard>
+    </SettingsGroup>
   );
 }

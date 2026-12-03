@@ -1,7 +1,6 @@
 import { ALIA_ACCOUNT_QUERIES } from '@/shared/api/query-keys';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect, useInsertionEffect, useLayoutEffect, useRef } from 'react';
-import { queryKeys as oxyQueryKeys } from '@oxy.so/services/ui/client';
 import { useConversationStore, useThoughtStore } from '@gemies/sdk/runtime';
 import { useStore } from '@/features/chat/runtime/global-store';
 import { useUIStore } from '@/features/chat/runtime/ui-store';
@@ -18,9 +17,9 @@ import {
  * What happens to the previous account's in-memory state when the signed-in
  * account changes: a sign-out, or a switch to another account (#608 §4).
  *
- * Oxy removes and restores its declared account queries before publishing the new account.
- * Alia resets its in-memory stores and only the queries outside that ownership policy.
- * Resetting Oxy-owned queries here races restoration and erases the new account's cache.
+ * The persisted account queries are removed and restored before the new account is rendered, and a
+ * sign-out empties the client (`account-query-cache.ts`). This resets Alia's in-memory stores and
+ * only the other queries: resetting a persisted one here would race its restore.
  * The epoch also advances so outstanding store reads cannot publish the old account.
  *
  * Signing IN from signed-out is not a change of owner: nothing was cached for
@@ -46,25 +45,18 @@ export function resetAccountSession(queryClient: QueryClient, next: string | nul
   useUserDataStore.setState(useUserDataStore.getInitialState(), true);
   useLibraryStore.setState(useLibraryStore.getInitialState(), true);
 
-  // Oxy owns the declared roots; this reset only covers the remaining product queries.
+  // The account cache owns the persisted roots; this covers the remaining queries.
   if (next !== null) {
     const filters = { predicate: isAliaQuery };
     void queryClient.cancelQueries(filters).then(() => queryClient.resetQueries(filters));
   }
 }
 
-const OXY_QUERY_HEADS = new Set([
-  ...ALIA_ACCOUNT_QUERIES.roots,
-  ...Object.values(oxyQueryKeys).flatMap((group) => {
-    const all = (group as { all?: readonly unknown[] }).all;
-    return Array.isArray(all) && typeof all[0] === 'string' ? [all[0]] : [];
-  }),
-]);
+const PERSISTED_ROOTS = new Set<unknown>(ALIA_ACCOUNT_QUERIES.roots);
 
-/** Queries whose account lifecycle is not already managed by Oxy. */
+/** Queries whose account lifecycle is not already the account cache's. */
 function isAliaQuery(query: { queryKey: readonly unknown[] }): boolean {
-  const head = query.queryKey[0];
-  return !(typeof head === 'string' && OXY_QUERY_HEADS.has(head));
+  return !PERSISTED_ROOTS.has(query.queryKey[0]);
 }
 
 /**

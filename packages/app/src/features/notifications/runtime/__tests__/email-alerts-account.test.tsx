@@ -46,7 +46,6 @@ vi.mock('@oxy.so/services/ui/client', () => ({
     user: world.account ? { id: world.account } : null,
     activeSessionId: world.session,
   }),
-  queryKeys: { accounts: { all: ['accounts'] }, sessions: { all: ['sessions'] } },
   useAppAssertion: () => ({
     getAppAssertion: async () => null,
     getAppAssertionHeaders: async () => ({}),

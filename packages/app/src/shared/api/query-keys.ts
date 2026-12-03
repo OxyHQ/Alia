@@ -1,39 +1,23 @@
-import { PERSISTED_CONVERSATION } from './persisted-conversations';
 import { PERSISTED_DATA_STAMP } from './persisted-data-version';
 
 export const EMAIL_ALERTS_MUTATION_KEY = ['email-alerts-update'] as const;
 /**
- * Which of Alia's reads belong to the signed-in account and survive a restart, so the first frame
- * of a returning person is drawn from what they saw last (the cache is read at once and refreshed
- * behind it) instead of from a wait.
+ * Which of Alia's React Query data belongs to the signed-in account (`account-query-cache.ts`).
  *
- * Persisted, per account (`oxy_account_queries:<account id>`: another account can never hydrate
- * them, and a sign-out deletes them):
- *  - `conversations`: the list the sidebar draws (titles and times).
- *  - `conversation`: the last messages of the most recent conversations, bounded in count, length
- *    and bytes and text only (`persisted-conversations.ts`), so reopening one draws at once.
- *  - `alia-agent-profile`: a gemie's profile as the SDK's chat draws it (name, look, greeting).
+ * Persisted, per account, so a returning person's first frame is drawn from what they saw last:
  *  - `skills`: the catalogue and the person's installed skills.
  *
- * Kept across deploys while `PERSISTED_DATA_STAMP` holds (`persisted-data-version.ts`).
+ * The conversations, their messages and collections and a gemie's profile persist the same way,
+ * in `@gemies/sdk`'s account store. Kept across deploys while `PERSISTED_DATA_STAMP` holds
+ * (`persisted-data-version.ts`).
  *
- * NOT persisted, so they live in memory only: the thought panel's reads, search results, billing
- * (a subscription must never be shown from last week) and anything signed.
- * `useAccountLifecycle` drops all of Alia's queries when the account changes.
+ * NOT persisted, so they live in memory only: billing (a subscription must never be shown from
+ * last week) and everything else. `useAccountLifecycle` resets those when the account changes.
  */
 export const ALIA_ACCOUNT_QUERIES = {
-  // `conversation-collections`: folders, projects, pins and favourites, so the sidebar files by them
-  // from the first frame.
-  roots: [
-    'conversations',
-    'conversation',
-    'alia-agent-profile',
-    'skills',
-    'conversation-collections',
-  ],
+  roots: ['skills'],
   mutationKeys: [EMAIL_ALERTS_MUTATION_KEY],
-  dataVersion: PERSISTED_DATA_STAMP,
-  bounds: { conversation: PERSISTED_CONVERSATION },
+  buster: PERSISTED_DATA_STAMP,
 } as const;
 
 export const queryKeys = {
@@ -44,10 +28,6 @@ export const queryKeys = {
       ['skills', 'catalogue', filters ?? {}] as const,
     installed: ['skills', 'installed'] as const,
     detail: (idOrName: string) => ['skills', 'detail', idOrName] as const,
-  },
-  conversations: {
-    all: ['conversations'] as const,
-    detail: (id: string) => ['conversation', id] as const,
   },
   credits: {
     info: ['credits'] as const,

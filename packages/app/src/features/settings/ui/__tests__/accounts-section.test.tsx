@@ -21,13 +21,20 @@ vi.mock('@gemies/sdk/accounts', async () => {
       ReactModule.createElement('GemieConnectedAccounts', props),
   };
 });
+vi.mock('@/shared/ui/settings-group', async () => {
+  const ReactModule = await import('react');
+  return {
+    SettingsGroup: ({ children }: React.PropsWithChildren) =>
+      ReactModule.createElement('SettingsGroup', null, children),
+  };
+});
 vi.mock('@oxy.so/bloom/settings-modal', async () => {
   const ReactModule = await import('react');
   const host =
     (name: string) =>
     ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) =>
       ReactModule.createElement(name, props, children);
-  return { SettingsCard: host('SettingsCard'), SettingsSection: host('SettingsSection') };
+  return { SettingsSection: host('SettingsSection') };
 });
 vi.mock('@/shared/i18n/use-translation', () => ({
   useTranslation: () => ({ t: (key: string) => `t:${key}` }),

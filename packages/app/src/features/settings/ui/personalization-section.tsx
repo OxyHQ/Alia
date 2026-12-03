@@ -1,13 +1,9 @@
 import { generateAPIUrl } from '@/shared/api/generate-api-url';
 import { useTranslation } from '@/shared/i18n/use-translation';
+import { SettingsGroup, SettingsItem } from '@/shared/ui/settings-group';
 import { useUserData } from '@/features/memory/runtime/use-user-data';
 import { useUserDataStore } from '@/features/memory/runtime/user-data-store';
-import {
-  SettingsCard,
-  SettingsPageActions,
-  SettingsRow,
-  type SettingsRowData,
-} from '@oxy.so/bloom/settings-modal';
+import { SettingsPageActions, type SettingsRowData } from '@oxy.so/bloom/settings-modal';
 import { SettingsSelect } from '@oxy.so/bloom/settings-modal/rows';
 import { toast } from '@oxy.so/bloom/toast';
 import { useOxy } from '@oxy.so/services/ui/client';
@@ -192,13 +188,13 @@ export function PersonalizationSection() {
   return (
     <View className="w-full gap-6">
       <SettingsPageActions label={t('settings.title')} actions={pageActions} />
-      <SettingsCard>
+      <SettingsGroup>
         {rows.map((row) => (
-          <SettingsRow key={row.key} label={row.label} description={row.description}>
+          <SettingsItem key={row.key} label={row.label} description={row.description}>
             {row.control}
-          </SettingsRow>
+          </SettingsItem>
         ))}
-      </SettingsCard>
+      </SettingsGroup>
     </View>
   );
 }

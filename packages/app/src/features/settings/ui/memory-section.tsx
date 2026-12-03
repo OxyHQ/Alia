@@ -2,8 +2,8 @@ import { useUserData } from '@/features/memory/runtime/use-user-data';
 import { useUserDataStore } from '@/features/memory/runtime/user-data-store';
 import apiClient from '@/shared/api/client';
 import { useTranslation } from '@/shared/i18n/use-translation';
+import { SettingsGroup, SettingsItem } from '@/shared/ui/settings-group';
 import { Button } from '@oxy.so/bloom/button';
-import { SettingsCard, SettingsRow } from '@oxy.so/bloom/settings-modal';
 import { Switch } from '@oxy.so/bloom/switch';
 import { toast } from '@oxy.so/bloom/toast';
 import { useAuth, useOxy } from '@oxy.so/services/ui/client';
@@ -52,13 +52,13 @@ export function MemorySection() {
 
   return (
     <View className="w-full gap-6">
-      <SettingsCard>
-        <SettingsRow label={t(`${K}.niloTitle`)} description={t(`${K}.niloDescription`)}>
+      <SettingsGroup>
+        <SettingsItem label={t(`${K}.niloTitle`)} description={t(`${K}.niloDescription`)}>
           <Button size="sm" appearance="outline" tone="neutral" onPress={openNilo}>
             {t(`${K}.openNilo`)}
           </Button>
-        </SettingsRow>
-        <SettingsRow
+        </SettingsItem>
+        <SettingsItem
           label={t('memory.recallToggleLabel')}
           description={t('memory.recallToggleDescription')}
         >
@@ -68,8 +68,8 @@ export function MemorySection() {
             onCheckedChange={handleToggleRecall}
             disabled={updating}
           />
-        </SettingsRow>
-      </SettingsCard>
+        </SettingsItem>
+      </SettingsGroup>
     </View>
   );
 }

@@ -34,7 +34,7 @@ export function SupervisedAccountGate({ children }: { children: React.ReactNode 
   const { t } = useTranslation();
   const { showBottomSheet } = useOxy();
   const supervision = useSupervision();
-  if (!isSupervisedStatus(supervision.data?.self?.status)) return children;
+  if (!isSupervisedStatus(supervision.value?.self?.status)) return children;
   return (
     <View style={{ flex: 1, justifyContent: 'center' }} testID="supervised-account-notice">
       <EmptyState

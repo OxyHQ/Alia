@@ -15,7 +15,6 @@ import {
 } from '@/shell/sidebar-menus';
 import { formatRelativeTime } from '@/shared/format/relative-time';
 import { GEMIES_URL } from '@/shared/routing/gemies';
-import { queryKeys } from '@/shared/api/query-keys';
 import { GemieAvatar } from '@gemies/sdk';
 import type { Conversation } from '@gemies/sdk/model';
 import {
@@ -60,7 +59,6 @@ import type {
 import * as Skeleton from '@oxy.so/bloom/skeleton';
 import { confirm } from '@oxy.so/bloom/surfaces';
 import { ProfileButton, useAuth, useOxy } from '@oxy.so/services/ui/client';
-import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'expo-router';
 import React from 'react';
 import { Badge } from '@oxy.so/bloom/badge';
@@ -120,7 +118,6 @@ function useSidebarProps() {
   const pathname = usePathname();
   const shell = useAiChatShell();
   const settings = useAliaSettings();
-  const queryClient = useQueryClient();
   const prefetchConversation = usePrefetchConversation();
   const onHoverIntent = useHoverIntent();
   const { t } = useTranslation();
@@ -129,15 +126,25 @@ function useSidebarProps() {
   // Who is working in which conversation, live, from the account's realtime connection.
   const activeIds = useActiveConversationIds();
   const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-    isPending,
-    isError,
-    refetch,
+    conversations: held,
+    list,
+    status,
+    isLoading,
+    hasMore: hasNextPage,
+    more,
+    refresh,
   } = useConversations();
+  const isError = status === 'error';
+  // The view says a read is under way, not that it is the next page's: kept here.
+  const [isFetchingNextPage, setFetchingNextPage] = React.useState(false);
+  const fetchNextPage = React.useCallback(async () => {
+    setFetchingNextPage(true);
+    try {
+      await more();
+    } finally {
+      setFetchingNextPage(false);
+    }
+  }, [more]);
   const { isAuthenticated } = useOxy();
   const { signIn } = useAuth();
   // Folders, projects, pins and favourites: the account's, the same on every device.
@@ -161,9 +168,9 @@ function useSidebarProps() {
     favoriteIds,
     toggleFavorite,
   } = useAccountCollections();
-  // `mutateAsync` is stable across renders; the mutation object is not, and the
-  // tree's rows (and their memoised menus) depend on this.
-  const { mutateAsync: deleteConversation } = useDeleteConversation();
+  // `run` is stable across renders; the action view is not, and the tree's rows
+  // (and their memoised menus) depend on this.
+  const { run: deleteConversation } = useDeleteConversation();
   const renameConversation = useRenameConversation();
   const [renaming, setRenaming] = React.useState<Conversation | null>(null);
   const [projectDialogOpen, setProjectDialogOpen] = React.useState(false);
@@ -182,29 +189,19 @@ function useSidebarProps() {
   );
 
   // Alia's chats only: the list the server answers also holds the gemies' conversations.
-  const conversations = React.useMemo(() => {
-    const all = data?.pages.flatMap((page) => page.conversations) ?? [];
-    return all.filter(isAliaChat).sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
-  }, [data]);
+  const conversations = React.useMemo(
+    () => held.filter(isAliaChat).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)),
+    [held],
+  );
 
   const openConversation = React.useCallback(
     (id: string) => {
-      // Seed the detail cache from the list so the chat renders at once.
-      if (!queryClient.getQueryData(queryKeys.conversations.detail(id))) {
-        const listed = conversations.find((c) => c.id === id);
-        if (listed) {
-          queryClient.setQueryData(
-            queryKeys.conversations.detail(id),
-            { ...listed, messages: [] },
-            { updatedAt: 0 },
-          );
-        }
-      }
+      // The row the list holds draws at once; this reads its messages.
       prefetchConversation(id);
       closeNav?.();
       router.replace(`/c/${id}`);
     },
-    [router, queryClient, prefetchConversation, conversations, closeNav],
+    [router, prefetchConversation, closeNav],
   );
 
   /**
@@ -627,14 +624,14 @@ function useSidebarProps() {
   // at a time: keep loading while a query is typed, so an older match is found
   // rather than silently missing.
   React.useEffect(() => {
-    if (searchQuery.trim() && hasNextPage && !isFetchingNextPage && !isFetchNextPageError) {
+    if (searchQuery.trim() && hasNextPage && !isFetchingNextPage && !isError) {
       void fetchNextPage();
     }
-  }, [searchQuery, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
+  }, [searchQuery, hasNextPage, isFetchingNextPage, isError, fetchNextPage]);
 
   /** While the first page loads, ghost rows; while a later one does, two more at the foot. */
   const content =
-    isAuthenticated && !data && isPending ? (
+    isAuthenticated && !list && conversations.length === 0 && (isLoading || status === 'idle') ? (
       <HistorySkeleton />
     ) : isFetchingNextPage ? (
       <HistorySkeleton rows={2} />
@@ -642,7 +639,7 @@ function useSidebarProps() {
   const after = (
     <>
       {isError ? (
-        <Pressable accessibilityRole="button" onPress={() => void refetch()}>
+        <Pressable accessibilityRole="button" onPress={() => void refresh()}>
           <Text>{t('sidebar.loadError')}</Text>
           <Text>{t('common.retry')}</Text>
         </Pressable>
@@ -699,7 +696,10 @@ function useSidebarProps() {
       <RenameConversationDialog
         conversation={renaming}
         onClose={() => setRenaming(null)}
-        onRename={(conv, title) => renameConversation.mutate({ id: conv.id, title })}
+        onRename={(conv, title) => {
+          // A refused rename leaves the old title on screen.
+          renameConversation.run(conv.id, title).catch(() => undefined);
+        }}
       />
       <FolderNameDialog
         state={folderDialog}
@@ -731,7 +731,8 @@ function HistorySkeleton({ rows = 6 }: { rows?: number }) {
 }
 
 /** The template's time chip: `now`, `34m`, `2h`, `1d`, `3w`. */
-function shortTime(date: Date): string {
+function shortTime(iso: string): string {
+  const date = new Date(iso);
   const minutes = Math.floor((Date.now() - date.getTime()) / 60000);
   if (minutes < 1) return 'now';
   if (minutes < 60) return `${minutes}m`;

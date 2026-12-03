@@ -666,7 +666,18 @@
     "shareFailed": "No se pudo crear el enlace para compartir.",
     "sharedFailed": "No se pudo cargar esta conversación.",
     "sharedGone": "Esta conversación compartida ya no está disponible.",
-    "taskUnfinished": "%{name} no ha podido terminar esta tarea."
+    "taskUnfinished": "%{name} no ha podido terminar esta tarea.",
+    "approval": {
+      "allow": "Permitir",
+      "deny": "Denegar",
+      "resolved": {
+        "allow": "%{tool}: permitido",
+        "deny": "%{tool}: denegado",
+        "expired": "%{tool}: sin respuesta a tiempo"
+      },
+      "sendFailed": "No se pudo enviar tu respuesta. Inténtalo de nuevo.",
+      "title": "%{agent} quiere ejecutar %{tool}"
+    }
   },
   "credits": {
     "title": "Créditos",

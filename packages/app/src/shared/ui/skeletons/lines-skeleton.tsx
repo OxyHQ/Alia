@@ -1,4 +1,5 @@
 import * as Skeleton from '@oxy.so/bloom/skeleton';
+import { View } from 'react-native';
 
 const WIDTHS = ['72%', '88%', '54%', '80%', '63%', '91%', '46%', '76%'] as const;
 
@@ -8,10 +9,12 @@ const WIDTHS = ['72%', '88%', '54%', '80%', '63%', '91%', '46%', '76%'] as const
  */
 export function LinesSkeleton({ lines = 8, className }: { lines?: number; className?: string }) {
   return (
-    <Skeleton.Region className={`gap-2.5 p-3 ${className ?? ''}`}>
-      {Array.from({ length: lines }, (_, index) => (
-        <Skeleton.Box key={index} width={WIDTHS[index % WIDTHS.length]} height={12} />
-      ))}
+    <Skeleton.Region>
+      <View className={`gap-2.5 p-3 ${className ?? ''}`}>
+        {Array.from({ length: lines }, (_, index) => (
+          <Skeleton.Box key={index} width={WIDTHS[index % WIDTHS.length]} height={12} />
+        ))}
+      </View>
     </Skeleton.Region>
   );
 }

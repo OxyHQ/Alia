@@ -17,17 +17,11 @@ import { APP_ROOT } from '@/shared/testing/app-root';
  * own (the second test), and a type a listed file imports from elsewhere must be listed too.
  */
 const SHAPES: Record<string, string[]> = {
-  // The SDK's types (the conversation list, a conversation, a gemie's profile) are covered by the
-  // SDK's version, which `PERSISTED_DATA_STAMP` carries: an SDK upgrade drops the cache by itself.
-  conversations: [],
-  conversation: ['src/shared/api/persisted-conversations.ts'],
-  'alia-agent-profile': [],
   skills: ['src/features/skills/runtime/use-skills.ts'],
-  'conversation-collections': [],
 };
 
 /** Bump both together: `PERSISTED_DATA_VERSION`, and this to what the failure prints. */
-const RECORDED = { version: 1, fingerprint: 'b15d7064c4f12859' };
+const RECORDED = { version: 2, fingerprint: '0904fbdd9db00e4f' };
 
 /** Every `export interface|type` declaration, and every exported `const` that shapes the blob. */
 function declarations(source: string): string[] {

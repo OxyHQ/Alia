@@ -20,7 +20,7 @@ const state = vi.hoisted(() => ({
 vi.mock('@oxy.so/services/ui/client', () => ({
   useOxy: () => ({ showBottomSheet: state.showBottomSheet }),
   useSupervision: () => ({
-    data: state.hasData
+    value: state.hasData
       ? { self: state.status ? { status: state.status } : null, children: [], invitations: [] }
       : undefined,
   }),

@@ -81,7 +81,7 @@ export default function AuthorizeScreen() {
             title={t('authorize.linked')}
             description={message}
             footer={
-              <Muted className="text-center">
+              <Muted style={{ textAlign: 'center' }}>
                 {t('authorize.returnToApp', { app: displayName })}
               </Muted>
             }

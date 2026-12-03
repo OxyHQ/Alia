@@ -4,20 +4,24 @@ import { ConnectionStatusToasts } from '@oxy.so/bloom/connection-status';
 import { ImageResolverProvider } from '@oxy.so/bloom/image-resolver';
 import { AgentAvatarProvider } from '@oxy.so/bloom/agent-avatar';
 import { BloomProvider } from '@oxy.so/bloom/provider';
+import { BloomNativeWindTheme } from '@oxy.so/app-preset/nativewind-theme';
 import { preventNativeSplashAutoHide, useHideNativeSplashWhenReady } from '@oxy.so/expo-splash';
 import { configureLottieWeb } from '@/shared/stickers/lottie-web';
 import { createStickersClient } from '@oxy.so/stickers';
 import { StickersProvider } from '@oxy.so/stickers/react';
+// biome-ignore lint/style/noRestrictedImports: `ui/client` does not export the notice yet; `/ui` is the slimmest entry that does.
+import { TermsNoticeBanner } from '@oxy.so/services/ui';
 import { OxyProvider, useAccountColor, useOxy } from '@oxy.so/services/ui/client';
 import * as Linking from 'expo-linking';
 import { Slot, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef } from 'react';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppErrorBoundary } from '@/shell/error-boundary';
 import { bindApiClient, releaseApiClient } from '@/shared/api/client';
-import { ALIA_ACCOUNT_QUERIES } from '@/shared/api/query-keys';
+import { AliaQueryProvider, useAccountQueries } from '@/shared/api/query-provider';
 import '@/shared/i18n';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@/shared/i18n';
 import { useI18nStore } from '@/shared/i18n/i18n-store';
@@ -46,6 +50,8 @@ function AuthSetup({ children }: { children: React.ReactNode }) {
   const { oxyServices } = useOxy();
   // The account colour is the one every Oxy app wears; mounted once, below both providers.
   useAccountColor();
+  // The account's persisted queries follow the account (`account-query-cache.ts`).
+  useAccountQueries();
 
   // Registered during render (not an effect) because children's mount effects
   // fire API calls before a parent effect would run; guarded so it only re-runs
@@ -130,6 +136,23 @@ function AppContent() {
   );
 }
 
+/**
+ * Oxy's advance notice of a Terms and Privacy Policy change: it draws nothing unless the signed-in
+ * account has one to see. Laid over the top of the app, below the status bar: the shell fills the
+ * window, so in the layout's flow it would push the composer off screen. Touches outside the notice
+ * go through.
+ */
+function TermsNotice() {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.termsNotice, { top: insets.top }]}>
+      <View style={styles.termsNoticeColumn}>
+        <TermsNoticeBanner style={{ margin: 8 }} />
+      </View>
+    </View>
+  );
+}
+
 function RootLayout() {
   return (
     // The single Bloom root (theme, haptics, scroll restoration, tab-bar
@@ -142,33 +165,47 @@ function RootLayout() {
       persistKey={BLOOM_THEME_PERSIST_KEY}
       storage={BLOOM_THEME_STORAGE}
     >
-      <AgentAvatarProvider>
-        <AppErrorBoundary>
-          <OxyProvider
-            baseURL={OXY_API_URL}
-            clientId={OXY_CLIENT_ID}
-            accountQueries={ALIA_ACCOUNT_QUERIES}
-            authRedirectUri={Platform.OS !== 'web' ? AUTH_REDIRECT_URI : undefined}
-            // Wires Alia's own i18n-js instance to Oxy's resolved language (the
-            // signed-in account's primary locale, or the device/guest locale
-            // when signed out) — Oxy decides WHICH language; `useI18nStore`
-            // keeps owning the translation catalogs and library. See ADR 0022
-            // in OxyHQServices (`docs/adr/0022-app-i18n-follows-oxy-language.md`).
-            language={{
-              supportedLocales: SUPPORTED_LOCALES,
-              fallbackLocale: DEFAULT_LOCALE,
-              onChange: useI18nStore.getState().setLocale,
-              onError: (error, locale) => {
-                console.error('Failed to follow the Oxy-resolved language', error, { locale });
-              },
-            }}
-          >
-            <AppContent />
-          </OxyProvider>
-        </AppErrorBoundary>
-      </AgentAvatarProvider>
+      <BloomNativeWindTheme>
+        <AgentAvatarProvider>
+          <AppErrorBoundary>
+            <AliaQueryProvider>
+              <OxyProvider
+                baseURL={OXY_API_URL}
+                clientId={OXY_CLIENT_ID}
+                authRedirectUri={Platform.OS !== 'web' ? AUTH_REDIRECT_URI : undefined}
+                // Wires Alia's own i18n-js instance to Oxy's resolved language (the
+                // signed-in account's primary locale, or the device/guest locale
+                // when signed out) — Oxy decides WHICH language; `useI18nStore`
+                // keeps owning the translation catalogs and library. See ADR 0022
+                // in OxyHQServices (`docs/adr/0022-app-i18n-follows-oxy-language.md`).
+                language={{
+                  supportedLocales: SUPPORTED_LOCALES,
+                  fallbackLocale: DEFAULT_LOCALE,
+                  onChange: useI18nStore.getState().setLocale,
+                  onError: (error, locale) => {
+                    console.error('Failed to follow the Oxy-resolved language', error, { locale });
+                  },
+                }}
+              >
+                <AppContent />
+                <TermsNotice />
+              </OxyProvider>
+            </AliaQueryProvider>
+          </AppErrorBoundary>
+        </AgentAvatarProvider>
+      </BloomNativeWindTheme>
     </BloomProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  termsNotice: { position: 'absolute', left: 0, right: 0, zIndex: 10, pointerEvents: 'box-none' },
+  termsNoticeColumn: {
+    width: '100%',
+    maxWidth: 576,
+    alignSelf: 'center',
+    pointerEvents: 'box-none',
+  },
+});
 
 export default RootLayout;
