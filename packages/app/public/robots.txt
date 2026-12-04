@@ -8,6 +8,17 @@ User-agent: DotBot
 User-agent: BLEXBot
 Disallow: /
 
+# Crawlers that collect model training data. Search engines, and the agents that fetch a page
+# because a person asked for it, are not listed here.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: meta-externalagent
+Disallow: /
+
 User-agent: *
 Allow: /
 
