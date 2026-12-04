@@ -11,6 +11,6 @@ Alia is Oxy's assistant: it acts for you in your Oxy apps and works in the backg
 
 ## Optional
 
-- [Oxy Help](https://oxy.so/help): Help center
-- [Privacy Policy](https://oxy.so/legal/privacy): Oxy's privacy policy
-- [Terms of Service](https://oxy.so/legal/terms): Oxy's terms
+- [Oxy Help](https://oxy.so/help/): Help center
+- [Privacy Policy](https://oxy.so/transparency/legal/privacy/): Oxy's privacy policy
+- [Terms of Service](https://oxy.so/transparency/legal/terms/): Oxy's terms
