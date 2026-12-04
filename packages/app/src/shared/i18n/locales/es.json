@@ -901,7 +901,7 @@
     "loadError": "No se han podido cargar los planes. Inténtalo de nuevo en un momento.",
     "download": {
       "pageTitle": "Descargar Alia",
-      "metaDescription": "Descarga la app de Alia para Android e iOS.",
+      "metaDescription": "Lleva Alia en el móvil: la app para Android, con la de iOS en camino.",
       "title": "Lleva Alia en tu móvil",
       "back": "Volver a Alia",
       "platform": "Plataforma",
@@ -1163,26 +1163,6 @@
       "updateUserPreferences": "Actualizando preferencias",
       "updateUserContext": "Actualizando contexto"
     }
-  },
-  "landing": {
-    "tagline": "Tu asistente de IA inteligente",
-    "capabilitiesTitle": "Lo que Alia puede hacer",
-    "cap1Title": "Chat con IA y Memoria",
-    "cap1Desc": "Conversaciones que recuerdan tus preferencias y contexto entre sesiones.",
-    "cap2Title": "Visión, Voz y Multimodal",
-    "cap2Desc": "Analiza imágenes, habla de forma natural y trabaja con múltiples formatos.",
-    "cap3Title": "Agentes IA y Automatizaciones",
-    "cap3Desc": "Crea agentes autónomos y automatiza tareas repetitivas.",
-    "cap4Title": "Generación de Código y Razonamiento",
-    "cap4Desc": "Escribe, depura y razona problemas complejos paso a paso.",
-    "ctaTitle": "¿Listo para empezar?",
-    "ctaSubtitle": "Gratis. Sin tarjeta de crédito.",
-    "demo1": "Escribe un poema sobre las auroras boreales...",
-    "demo2": "Explica la computación cuántica de forma simple...",
-    "demo3": "Ayúdame a planificar un viaje a Tokio...",
-    "demo4": "Depura esta función de Python...",
-    "demo5": "Crea un plan de ejercicios para principiantes...",
-    "metaDescription": "Conoce a Alia, tu asistente de IA inteligente. Conversa con naturalidad, recuerda todo y cambia entre los mejores modelos de IA sin esfuerzo."
   },
   "keyboardShortcuts": {
     "title": "Atajos de teclado",

@@ -1,10 +1,9 @@
 import { ChatWorkspace } from '@/features/chat/ui/chat-workspace';
 import { ConversationScreen } from '@/features/chat/ui/conversation-screen';
 import { WelcomeIntro } from '@/features/chat/ui/welcome-intro';
+import { PageHead } from '@/shared/seo/page-head';
 import { useAuth } from '@oxy.so/services/ui/client';
-import { useTranslation } from '@/shared/i18n/use-translation';
 import { AiChatMobileHeader } from '@oxy.so/bloom/ai-chat';
-import Head from 'expo-router/head';
 import { useCallback, useState } from 'react';
 
 /**
@@ -12,7 +11,6 @@ import { useCallback, useState } from 'react';
  * one, and the route is replaced by that conversation's.
  */
 const ChatPage = () => {
-  const { t } = useTranslation();
   const { isAuthenticated, isAuthResolved } = useAuth();
 
   /**
@@ -38,14 +36,7 @@ const ChatPage = () => {
 
   return (
     <>
-      <Head>
-        <title>Alia \ Oxy</title>
-        <meta name="description" content={t('landing.metaDescription')} />
-        <link rel="canonical" href="https://alia.onl/" />
-        <meta property="og:title" content="Alia \ Oxy" />
-        <meta property="og:description" content={t('landing.metaDescription')} />
-        <meta property="og:image" content="https://alia.onl/og-image-editorial.jpg?v=28a5732f42" />
-      </Head>
+      <PageHead path="/" />
       {introState === 'showing' ? (
         <WelcomeIntro onDismissed={handleIntroDismissed}>
           {(intro) => (

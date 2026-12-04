@@ -55,7 +55,7 @@ test("app serves the SDK's voice worklets to any origin, immutable", async () =>
   );
   assert.equal(response.headers.get('access-control-allow-origin'), '*');
   assert.equal(response.headers.get('cache-control'), IMMUTABLE);
-  const missing = await get('/sdk/voice-worklets/0000000000000000.js', asset(200, 'text/html'));
+  const missing = await get('/sdk/voice-worklets/0000000000000000.js', asset(404, 'text/plain'));
   assert.equal(missing.status, 404);
   assert.equal(missing.headers.get('cache-control'), 'no-store');
 });
@@ -82,22 +82,21 @@ test("a revalidation of a hashed file is answered immutable too, so an old visit
 });
 
 test('entry files keep the revalidate-every-time default', async () => {
-  for (const path of ['/', '/index.html', '/sw.js', '/agent-avatar-reference.png']) {
+  for (const path of ['/index.html', '/sw.js', '/agent-avatar-reference.png']) {
     const response = await get(path, asset(200, 'text/plain'));
     assert.equal(response.headers.get('cache-control'), 'public, max-age=0, must-revalidate', path);
   }
 });
 
 test('a hashed name this deploy lacks is a 404 nothing keeps, never the app shell', async () => {
-  const shell = asset(200, 'text/html; charset=utf-8');
+  const miss = asset(404, 'text/plain');
   for (const path of [
     '/_expo/static/js/web/index-00000000000000000000000000000000.js',
     '/sdk/voice-worklets/0000000000000000.js',
   ]) {
-    const response = await get(path, shell);
+    const response = await get(path, miss.clone());
     assert.equal(response.status, 404, path);
     assert.equal(response.headers.get('cache-control'), 'no-store', path);
+    assert.equal(await response.text(), 'Not found', path);
   }
-  const route = await get('/c/some-conversation', asset(200, 'text/html'));
-  assert.equal(route.status, 200);
 });

@@ -8,17 +8,17 @@
     "android": "RCT_METRO_PORT=8150 expo run:android",
     "ios": "RCT_METRO_PORT=8150 expo run:ios",
     "web": "RCT_METRO_PORT=8150 expo start --web",
-    "generate-sitemap": "bun scripts/generate-sitemap.ts",
+    "generate:routes": "node scripts/generate-app-routes.mjs",
     "visual:baseline": "node scripts/visual/capture.mjs",
     "perf:baseline": "node scripts/perf/measure.mjs",
     "generate:icons": "bun scripts/icons/write.ts",
     "setup-skia-web": "bun x setup-skia-web public",
     "check:web-bundle": "node scripts/check-web-bundle.mjs",
-    "prebuild": "bun run generate-sitemap",
+    "prebuild": "bun run generate:routes",
     "build": "bun x expo export --platform web && oxy-web-pwa dist --theme-color=#f9f2f6,#100d11 && bun run check:web-bundle",
     "test": "vitest run",
     "typecheck": "expo customize tsconfig.json && tsc --noEmit",
-    "build:production": "NODE_ENV=production bun x expo export --platform web --clear && oxy-web-pwa dist --theme-color=#f9f2f6,#100d11 && bun run check:web-bundle",
+    "build:production": "bun run generate:routes && NODE_ENV=production bun x expo export --platform web --clear && oxy-web-pwa dist --theme-color=#f9f2f6,#100d11 && bun run check:web-bundle",
     "build:android": "eas build --platform android",
     "build:ios": "eas build --platform ios"
   },
@@ -101,6 +101,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@expo/router-server": "~58.0.21",
     "@oxy.so/ship": "2.0.1",
     "@tailwindcss/postcss": "4.3.2",
     "@types/react": "~19.3.0",

@@ -1,5 +1,6 @@
 import { AliaLogo } from '@/shared/ui/alia-logo';
 import { useTranslation } from '@/shared/i18n/use-translation';
+import { PageHead } from '@/shared/seo/page-head';
 import { EmptyState } from '@oxy.so/bloom/empty-state';
 import { RiAndroidFill } from '@oxy.so/bloom/icons/RiAndroidFill';
 import { RiAppleFill } from '@oxy.so/bloom/icons/RiAppleFill';
@@ -11,7 +12,6 @@ import {
   SegmentedControlItemText,
 } from '@oxy.so/bloom/segmented-control';
 import { useRouter } from 'expo-router';
-import Head from 'expo-router/head';
 import { useEffect, useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
@@ -42,10 +42,7 @@ export default function DownloadScreen() {
 
   return (
     <>
-      <Head>
-        <title>{t('subscribe.download.pageTitle')}</title>
-        <meta name="description" content={t('subscribe.download.metaDescription')} />
-      </Head>
+      <PageHead path="/download" />
 
       <Screen
         scroll="content"
