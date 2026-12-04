@@ -149,21 +149,73 @@ describe('the head of a page', () => {
   });
 });
 
-describe('the home page', () => {
-  it('says what Alia is inside the root the app replaces', async () => {
-    const html = await (await get('/')).text();
-    expect(html).toMatch(/<div id="root"><main id="static-home">[\s\S]*<h1>Meet Alia<\/h1>/);
-    expect(html).toContain('<p>An assistant that remembers what matters');
+/** What the Worker wrote inside `#root`, without the styles and the removal script. */
+const rootOf = (html: string) =>
+  html.match(/<div id="root">(<main id="static-page">[\s\S]*?<\/main>)/)?.[1] ?? '';
+const wordsOf = (markup: string) =>
+  markup
+    .replace(/<style>[\s\S]*?<\/style>/g, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .split(/\s+/)
+    .filter((word) => /[a-z]/i.test(word));
+
+describe('the words of a public page', () => {
+  it.each(Object.keys(PUBLIC_PAGES))('are written into %s, under one heading', async (path) => {
+    const html = await (await get(path)).text();
+    expect(wordsOf(rootOf(html)).length).toBeGreaterThanOrEqual(150);
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    // A catalogue key that does not resolve would print as `undefined`.
+    expect(rootOf(html)).not.toContain('undefined');
   });
 
-  it('keeps those words and the social card to the bare root', async () => {
-    expect(await (await get('/')).text()).toContain(
+  it.each(Object.keys(PUBLIC_PAGES))('link from %s only to pages that answer', async (path) => {
+    const root = rootOf(await (await get(path)).text());
+    const local = [...root.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]);
+    expect(local.length).toBeGreaterThan(0);
+    for (const href of local) expect((await get(href)).status, href).toBe(200);
+  });
+
+  it('stay on the page they were written for', async () => {
+    const script = async (path: string) =>
+      (await (await get(path)).text()).match(/<script>(if\(location[\s\S]*?)<\/script>/)?.[1];
+    for (const path of Object.keys(PUBLIC_PAGES)) {
+      const source = (await script(path)) as string;
+      const removedAt = (pathname: string) => {
+        let removed = false;
+        new Function('location', 'document', source)(
+          { pathname, search: '' },
+          { getElementById: () => ({ remove: () => (removed = true) }) },
+        );
+        return removed;
+      };
+      expect(removedAt(path), path).toBe(false);
+      expect(removedAt('/c/abc'), path).toBe(true);
+    }
+  });
+
+  it('open the home page on the intro’s own heading and subtitle', async () => {
+    const html = await (await get('/')).text();
+    expect(rootOf(html)).toMatch(/<header><h1>Meet Alia<\/h1><p>An assistant that remembers/);
+  });
+
+  it('are kept to the public pages', async () => {
+    for (const path of ['/shared/abc123', '/c/123', '/?token=sample', '/settings', '/nope']) {
+      expect(await (await get(path)).text(), path).not.toContain('static-page');
+    }
+  });
+});
+
+describe('the social card', () => {
+  it('is kept to the bare root', async () => {
+    const html = await (await get('/')).text();
+    expect(html).toContain(
       'property="og:image" content="https://alia.onl/og-image-editorial.jpg?v=28a5732f42"',
     );
+    expect(html).toContain('<meta property="og:title" content="Alia | Oxy" />');
+    expect(html).toContain('<meta name="twitter:title" content="Alia | Oxy" />');
+    expect(html).toMatch(/<meta name="twitter:description" content="Meet Alia\. [^"]+" \/>/);
     for (const path of ['/download', '/shared/abc123', '/c/123', '/?token=sample', '/nope']) {
-      const html = await (await get(path)).text();
-      expect(html, path).not.toContain('static-home');
-      expect(html, path).not.toContain('og-image-editorial.jpg');
+      expect(await (await get(path)).text(), path).not.toContain('og-image-editorial.jpg');
     }
   });
 });
@@ -174,6 +226,42 @@ describe('the files a crawler reads', () => {
   it('lists exactly the public pages in the sitemap', () => {
     const listed = [...publicFile('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
     expect(listed).toEqual(pages);
+  });
+
+  it('dates every address in the sitemap', () => {
+    const dates = [...publicFile('sitemap.xml').matchAll(/<lastmod>([^<]*)<\/lastmod>/g)];
+    expect(dates).toHaveLength(pages.length);
+    for (const [, date] of dates) expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('turns training crawlers away, and nobody who sends readers', () => {
+    const blocked = publicFile('robots.txt')
+      .split(/\n\n+/)
+      .filter((group) => /^Disallow: \/$/m.test(group))
+      .flatMap((group) => [...group.matchAll(/^User-agent: (.+)$/gm)].map((m) => m[1]));
+    expect(blocked).toEqual(
+      expect.arrayContaining([
+        'GPTBot',
+        'ClaudeBot',
+        'CCBot',
+        'Google-Extended',
+        'Applebot-Extended',
+        'Bytespider',
+        'meta-externalagent',
+      ]),
+    );
+    for (const agent of [
+      '*',
+      'Googlebot',
+      'Bingbot',
+      'ChatGPT-User',
+      'Claude-User',
+      'Perplexity-User',
+      'Baiduspider',
+      'PetalBot',
+    ]) {
+      expect(blocked, agent).not.toContain(agent);
+    }
   });
 
   it('links exactly the public pages of this site in llms.txt', () => {

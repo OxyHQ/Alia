@@ -59,6 +59,9 @@ answers 200 and any other 404, using Expo Router's own matchers
 (`worker/app-routes.generated.json`: run `bun run generate:routes` after adding or removing a
 screen; a test fails when it is stale). Only the pages in `src/shared/seo/pages.js` are indexable;
 adding one also means listing it in `public/sitemap.xml` and `public/llms.txt`.
+`worker/document.js` writes each public page's words into the served HTML, from the app's own
+strings. When what one of those pages says changes, set its `<lastmod>` in `public/sitemap.xml` to
+that day.
 
 ## Development
 

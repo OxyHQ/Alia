@@ -69,7 +69,7 @@ const COPY_KEYS = new Set([
 /** Strings that are the same in every language. */
 const ALLOWED = new Set([
   'Alia',
-  'Alia \\ Oxy',
+  'Alia | Oxy',
   'Oxy',
   // The Oxy personal bundle, a product name in every language.
   'Oxy One',

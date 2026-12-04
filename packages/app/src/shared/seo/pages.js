@@ -16,7 +16,7 @@ export const SITE_URL = 'https://alia.onl';
 export const PUBLIC_PAGES = {
   '/': {
     // The product's own name, the same in every language.
-    title: () => 'Alia \\ Oxy',
+    title: () => 'Alia | Oxy',
     descriptionKeys: ['welcome.intro.headline', 'welcome.intro.subtitle'],
   },
   '/download': {
