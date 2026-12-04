@@ -44,13 +44,12 @@ describe('the Worker and an address that lives in Gemies', () => {
     expect(asked).toEqual([]);
   });
 
-  it("leaves Alia's own paths to the asset server, a lookalike included", async () => {
-    const { binding, asked } = assets();
+  it("keeps Alia's own paths here, a lookalike included", async () => {
+    const { binding } = assets();
     for (const path of ['/', '/c/abc', '/agentsx', '/settings/skills', '/shared/t1']) {
       const response = await worker.fetch(get(path), { ASSETS: binding });
-      expect(response.status, path).toBe(200);
+      expect(response.status, path).not.toBe(301);
     }
-    expect(asked).toEqual(['/', '/c/abc', '/agentsx', '/settings/skills', '/shared/t1']);
   });
 
   it('does not take over a request that is not a read', async () => {

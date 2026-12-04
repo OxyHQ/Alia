@@ -1,3 +1,5 @@
+import { isAppRoute, renderDocument } from './document.js';
+
 /**
  * Files `@alia.onl/sdk` loads from this origin in every app that still embeds it: the voice call's
  * worklets (`/sdk/voice-worklets/<revision>.js`). A cross-origin `audioWorklet.addModule` needs
@@ -20,26 +22,6 @@ const HASHED = [
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 
 /**
- * A shared conversation (`app/(biglayout)/shared/[token].tsx`) is somebody's conversation handed
- * to the people they chose: never indexed. Said in the response, because the page itself is the
- * app shell and only says so once its script runs.
- */
-const UNINDEXED_PREFIXES = ['/shared/'];
-
-const LANDING_PREVIEW = `
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Alia" />
-    <meta property="og:url" content="https://alia.onl/" />
-    <meta property="og:image" content="https://alia.onl/og-image-editorial.jpg?v=28a5732f42" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A person holds the large purple, flower-shaped Alia logo." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://alia.onl/og-image-editorial.jpg?v=28a5732f42" />
-    <meta name="twitter:image:alt" content="A person holds the large purple, flower-shaped Alia logo." />`;
-
-/**
  * Where the gemies live (Gemies ADR 0034). alia.onl was once the agents' home too: a gemie's thread
  * (`/@pepe`), its page and editor (`/@pepe/details`, `/@pepe/edit`) and the catalogue
  * (`/agents`, `/agents/…`). This app is Alia's alone now, so those addresses — in every link copied
@@ -55,48 +37,57 @@ function toGemies(request) {
   return Response.redirect(`${GEMIES_ORIGIN}${pathname}${search}`, 301);
 }
 
+/** A request for a file rather than a page: what a miss under it answers with is not the app. */
+function isFile(pathname, hashed) {
+  return hashed || pathname.startsWith('/.well-known/') || /\.[^/]*$/.test(pathname);
+}
+
+function missingFile() {
+  return new Response('Not found', {
+    status: 404,
+    headers: { 'cache-control': 'no-store', 'content-type': 'text/plain' },
+  });
+}
+
+/**
+ * The app shell as the page at this address (`document.js`): 200 where the app has a screen, 404
+ * where it has none, so a crawler is not told a broken link is a page. The 404 is still the shell,
+ * and the app draws its own not-found screen on it.
+ */
+async function page(request, env, found) {
+  const url = new URL(request.url);
+  const shell = await env.ASSETS.fetch(new Request(new URL('/', url)));
+  if (!shell.ok) return shell;
+  const { html, indexable } = renderDocument(await shell.text(), url, found);
+  const headers = new Headers(shell.headers);
+  headers.delete('Content-Encoding');
+  headers.delete('Content-Length');
+  headers.delete('ETag');
+  headers.set('Content-Type', 'text/html; charset=utf-8');
+  if (!indexable) headers.set('X-Robots-Tag', 'noindex, nofollow');
+  if (!found) headers.set('Cache-Control', 'no-store');
+  return new Response(request.method === 'HEAD' ? null : html, {
+    status: found ? 200 : 404,
+    headers,
+  });
+}
+
 export default {
   async fetch(request, env) {
-    const { pathname, search } = new URL(request.url);
+    const { pathname } = new URL(request.url);
     const isDocumentRequest = request.method === 'GET' || request.method === 'HEAD';
     if (isDocumentRequest && GEMIES_PATH.test(pathname)) return toGemies(request);
+    if (isDocumentRequest && isAppRoute(pathname)) return page(request, env, true);
+
     const response = await env.ASSETS.fetch(request);
     const shared = SHARED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
     const hashed = HASHED.some((pattern) => pattern.test(pathname));
-    const unindexed = UNINDEXED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
-    if (unindexed) {
-      const page = new Response(response.body, response);
-      page.headers.set('X-Robots-Tag', 'noindex, nofollow');
-      return page;
-    }
-    if (
-      request.method === 'GET' &&
-      pathname === '/' &&
-      !search &&
-      response.status === 200 &&
-      (response.headers.get('content-type') ?? '').startsWith('text/html')
-    ) {
-      // This response is the small, build-generated index.html shell from ASSETS.
-      const shell = await response.text();
-      const headers = new Headers(response.headers);
-      headers.delete('Content-Encoding');
-      headers.delete('Content-Length');
-      headers.delete('ETag');
-      return new Response(shell.replace(/<\/head>/i, `${LANDING_PREVIEW}</head>`), {
-        status: response.status,
-        headers,
-      });
+    if (isDocumentRequest && response.status === 404) {
+      // A file this deploy does not have (an old tab asking for last release's chunk) says so and
+      // lets nothing keep it, rather than hand back HTML that a year-long cache would pin to the name.
+      return isFile(pathname, hashed) ? missingFile() : page(request, env, false);
     }
     if (!shared && !hashed) return response;
-    // `not_found_handling` answers every miss with the app shell. Under a hashed name that is a
-    // file this deploy does not have (an old tab asking for last release's chunk): say so, and let
-    // nothing keep it, rather than hand back HTML that a year-long cache would pin to the name.
-    if (hashed && (response.headers.get('content-type') ?? '').startsWith('text/html')) {
-      return new Response('Not found', {
-        status: 404,
-        headers: { 'cache-control': 'no-store', 'content-type': 'text/plain' },
-      });
-    }
     const served = new Response(response.body, response);
     if (shared) served.headers.set('Access-Control-Allow-Origin', '*');
     // A hashed name's bytes never change, so a browser keeps them and never asks again. The asset

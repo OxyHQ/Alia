@@ -23,11 +23,12 @@ compatibility_date = "2026-08-24"
 
 workers_dev = false
 
-# The Worker hands every request to the asset binding and only touches headers
-# (`worker/index.js`): CORS on `/sdk/`, a year-long immutable cache
-# on content-hashed names. `expo export --platform web` emits ONE
-# `index.html` plus hashed assets — a client-routed SPA, not per-route static
-# HTML — so the fallback below is what makes a deep link work.
+# `expo export --platform web` emits ONE `index.html` plus hashed assets — a
+# client-routed SPA, not per-route static HTML — so the Worker (`worker/index.js`)
+# is what makes a deep link work: it answers an address the app has a screen for
+# with that shell and a 200, with that page's head written into it, and anything
+# else that is not a file with a 404. It also sets CORS on `/sdk/` and a
+# year-long immutable cache on content-hashed names.
 #
 # 88 files, 22 MB, largest 11 MB: inside the 20,000-file and 25 MiB-per-file
 # limits with room to spare.
@@ -35,12 +36,9 @@ workers_dev = false
 binding = "ASSETS"
 run_worker_first = true
 directory = "./dist"
-# Replaces `public/_redirects` (`/*  /index.html  200`), which is deleted in the
-# same change because `_redirects` is a Pages-only file and would be dead weight
-# here. Behaviour is the same: every miss gets the shell, including a missing
-# script. That is a wart, and it is the one that already shipped — measured on
-# the Canvas Worker, which uses this identical setting.
-not_found_handling = "single-page-application"
+# A miss is a 404 from the asset server, never the shell: the Worker decides
+# which misses are pages.
+not_found_handling = "none"
 
 # The only way in. `alia.onl` is the zone apex; Cloudflare writes the flattened
 # record for a custom domain, so no CNAME is declared by hand.

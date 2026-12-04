@@ -52,6 +52,14 @@ adds nothing to its URL; the layout gives every other screen the shell's contain
 - `app/(app)/notifications.tsx` - notification feed
 - `app/(app)/settings/*` - settings area
 
+## SEO
+
+The export is one `index.html`; `worker/` serves it per address. An address with a screen in `app/`
+answers 200 and any other 404, using Expo Router's own matchers
+(`worker/app-routes.generated.json`: run `bun run generate:routes` after adding or removing a
+screen; a test fails when it is stale). Only the pages in `src/shared/seo/pages.js` are indexable;
+adding one also means listing it in `public/sitemap.xml` and `public/llms.txt`.
+
 ## Development
 
 ```bash

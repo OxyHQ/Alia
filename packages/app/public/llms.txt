@@ -1,0 +1,16 @@
+# Alia
+
+> Meet Alia. An assistant that remembers what matters, works across your tools, and picks the right model for the job.
+
+Alia is Oxy's assistant: it acts for you in your Oxy apps and works in the background. It runs on the web at alia.onl, with an Android app and an iOS app on the way. Your own agents, the gemies, live in Gemies (https://gemies.ai).
+
+## Pages
+
+- [Alia](https://alia.onl/): The assistant, on the web
+- [Download Alia](https://alia.onl/download): Get Alia on your phone
+
+## Optional
+
+- [Oxy Help](https://oxy.so/help/): Help center
+- [Privacy Policy](https://oxy.so/transparency/legal/privacy/): Oxy's privacy policy
+- [Terms of Service](https://oxy.so/transparency/legal/terms/): Oxy's terms

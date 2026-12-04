@@ -32,13 +32,6 @@ import { describe, expect, it } from 'vitest';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIRS = ['app', 'src'];
 
-/** Files that are not rendered by React Native at all. */
-const SKIPPED_FILES = new Set([
-  // The static HTML shell Expo serves before the bundle loads: no runtime, no
-  // locale, and its copy is SEO metadata for crawlers.
-  'app/+html.tsx',
-]);
-
 /** Props whose string value is read or heard by a person. */
 const COPY_PROPS = new Set([
   'accessibilityLabel',
@@ -198,9 +191,7 @@ function findings(file: string): string[] {
   return found;
 }
 
-const FILES = DIRS.flatMap((dir) => sourceFiles(join(ROOT, dir))).filter(
-  (file) => !SKIPPED_FILES.has(relative(ROOT, file)),
-);
+const FILES = DIRS.flatMap((dir) => sourceFiles(join(ROOT, dir)));
 
 describe('user-visible copy', () => {
   it('is read from every screen and component', () => {
