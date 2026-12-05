@@ -156,9 +156,12 @@ describe('the head of a page', () => {
     expect(styleIdx).toBeGreaterThan(-1);
     expect(styleIdx).toBeLessThan(bodyIdx);
     expect(html).toContain('#static-page{display:none!important}');
-    // The noscript fallback keeps it visible without JS
-    expect(html).toContain('<noscript>');
-    expect(html).toContain('display:flex');
+    // The noscript fallback restores the prerender for crawlers without JS
+    const noscriptIdx = html.indexOf('<noscript>');
+    const noscriptEnd = html.indexOf('</noscript>');
+    const noscriptContent = html.slice(noscriptIdx, noscriptEnd);
+    expect(noscriptContent).toContain('display:flex!important');
+    expect(noscriptContent).toContain('<style>');
   });
 });
 

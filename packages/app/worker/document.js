@@ -183,7 +183,7 @@ export function renderDocument(shell, url, found) {
   }
 
   const prerenderHide = `<style id="seo-prerender-hide">#static-page{display:none!important}</style>
-<noscript><style>#static-page{flex:1;overflow-y:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f9f2f6;color:#100d11;text-align:center}
+<noscript><style>#static-page{display:flex!important;flex:1;overflow-y:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f9f2f6;color:#100d11;text-align:center}
 #static-page header{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 28px}
 #static-page div{display:flex;flex-direction:column;align-items:center;gap:32px;padding:0 28px 48px}
 #static-page h1{margin:0;font-size:36px;line-height:40px;font-weight:300}
