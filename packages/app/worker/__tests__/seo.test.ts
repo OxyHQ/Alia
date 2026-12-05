@@ -147,6 +147,19 @@ describe('the head of a page', () => {
     expect(html).not.toContain('"><script>');
     expect(canonicalOf(html)).toBe(`${SITE_URL}/c/$&amp;%22%3E%3Cscript%3E`);
   });
+
+  it('hides the prerender with CSS in head before body', async () => {
+    const html = await (await get('/')).text();
+    // The hide style must appear before <body> and target the prerender element
+    const styleIdx = html.indexOf('seo-prerender-hide');
+    const bodyIdx = html.indexOf('<body');
+    expect(styleIdx).toBeGreaterThan(-1);
+    expect(styleIdx).toBeLessThan(bodyIdx);
+    expect(html).toContain('#static-page{display:none!important}');
+    // The noscript fallback keeps it visible without JS
+    expect(html).toContain('<noscript>');
+    expect(html).toContain('display:flex');
+  });
 });
 
 /** What the Worker wrote inside `#root`, without the styles and the removal script. */
@@ -175,21 +188,10 @@ describe('the words of a public page', () => {
     for (const href of local) expect((await get(href)).status, href).toBe(200);
   });
 
-  it('stay on the page they were written for', async () => {
-    const script = async (path: string) =>
-      (await (await get(path)).text()).match(/<script>(if\(location[\s\S]*?)<\/script>/)?.[1];
+  it("are rendered only inside the public pages' root div", async () => {
     for (const path of Object.keys(PUBLIC_PAGES)) {
-      const source = (await script(path)) as string;
-      const removedAt = (pathname: string) => {
-        let removed = false;
-        new Function('location', 'document', source)(
-          { pathname, search: '' },
-          { getElementById: () => ({ remove: () => (removed = true) }) },
-        );
-        return removed;
-      };
-      expect(removedAt(path), path).toBe(false);
-      expect(removedAt('/c/abc'), path).toBe(true);
+      const html = await (await get(path)).text();
+      expect(html, path).toContain(`<main id="static-page">`);
     }
   });
 
@@ -200,7 +202,7 @@ describe('the words of a public page', () => {
 
   it('are kept to the public pages', async () => {
     for (const path of ['/shared/abc123', '/c/123', '/?token=sample', '/settings', '/nope']) {
-      expect(await (await get(path)).text(), path).not.toContain('static-page');
+      expect(await (await get(path)).text(), path).not.toContain('<main id="static-page">');
     }
   });
 });

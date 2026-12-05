@@ -142,33 +142,15 @@ const STATIC_PAGES = {
 
 /**
  * A public page's words, readable before (and without) the app: inside `#root`, so React replaces
- * them when it mounts. The first screenful is the hero alone; the rest scrolls below it. The
- * service worker serves this document for other addresses when offline, so the script takes it out
- * anywhere but the page it was written for.
+ * them when it mounts. Hidden by default with CSS so JS-enabled browsers never paint it — only
+ * crawlers without JS see it, as intended.
  */
 function staticPage(path) {
   const { hero, sections } = STATIC_PAGES[path]();
-  const elsewhere =
-    path === '/'
-      ? "location.pathname!=='/'||location.search"
-      : `location.pathname.replace(/\\/+$/,'')!=='${path}'`;
   return `<main id="static-page">
-<style>
-#static-page{flex:1;overflow-y:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f9f2f6;color:#100d11;text-align:center}
-#static-page header{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 28px}
-#static-page div{display:flex;flex-direction:column;align-items:center;gap:32px;padding:0 28px 48px}
-#static-page h1{margin:0;font-size:36px;line-height:40px;font-weight:300}
-#static-page h2{margin:0 0 8px;font-size:20px;font-weight:400}
-#static-page p{margin:0;max-width:520px;line-height:1.5;opacity:.7}
-#static-page section p+p{margin-top:8px}
-#static-page a{color:inherit;font-size:14px}
-@media (min-width:768px){#static-page h1{font-size:48px;line-height:48px}}
-@media (prefers-color-scheme:dark){#static-page{background:#100d11;color:#f9f2f6}}
-</style>
 <header>${hero.join('')}</header>
 <div>${sections.join('')}</div>
-</main>
-<script>if(${elsewhere})document.getElementById('static-page').remove()</script>`;
+</main>`;
 }
 
 /**
@@ -200,7 +182,18 @@ export function renderDocument(shell, url, found) {
     head.push(meta('name', 'robots', 'noindex, nofollow'));
   }
 
-  let html = shell.replace(/<\/head>/i, () => `${head.join('')}</head>`);
+  const prerenderHide = `<style id="seo-prerender-hide">#static-page{display:none!important}</style>
+<noscript><style>#static-page{flex:1;overflow-y:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f9f2f6;color:#100d11;text-align:center}
+#static-page header{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 28px}
+#static-page div{display:flex;flex-direction:column;align-items:center;gap:32px;padding:0 28px 48px}
+#static-page h1{margin:0;font-size:36px;line-height:40px;font-weight:300}
+#static-page h2{margin:0 0 8px;font-size:20px;font-weight:400}
+#static-page p{margin:0;max-width:520px;line-height:1.5;opacity:.7}
+#static-page section p+p{margin-top:8px}
+#static-page a{color:inherit;font-size:14px}
+@media (min-width:768px){#static-page h1{font-size:48px;line-height:48px}}
+@media (prefers-color-scheme:dark){#static-page{background:#100d11;color:#f9f2f6}}</style></noscript>`;
+  let html = shell.replace(/<\/head>/i, () => `${head.join('')}${prerenderHide}</head>`);
   if (title) {
     html = html.replace(/<title>[^<]*<\/title>/i, () => `<title>${escapeHtml(title)}</title>`);
   }
