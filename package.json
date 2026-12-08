@@ -35,7 +35,7 @@
   ],
   "author": "",
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
+    "@biomejs/biome": "2.6.10",
     "@oxy.so/doctor": "1.10.0",
     "typescript": "^5.9.3"
   },
@@ -43,8 +43,8 @@
     "@oxy.so/bloom": "24.5.0",
     "@oxy.so/core": "7.77.0",
     "@oxy.so/services": "15.3.0",
-    "@tanstack/react-query": "^5.107.1",
-    "@tanstack/react-query-persist-client": "^5.107.1",
+    "@tanstack/react-query": "^5.108.5",
+    "@tanstack/react-query-persist-client": "^5.108.5",
     "zustand": "^5.1.0"
   },
   "overrides": {
