@@ -2,5 +2,8 @@
 # Runs the fast CI guards before a push leaves this machine.
 # What it checks, and how to skip one push: docs/engineering/pre-push-verify.md
 # It never blocks a push because a tool is missing: only a failing check does.
+# A cheaper subset of `bun run check` on purpose: Biome on the changed files takes
+# seconds, while check adds every workspace's typecheck and the vitest suite (minutes).
+# CI runs `bun run check` on every pull request.
 command -v bun >/dev/null 2>&1 || { echo "pre-push: bun not found; skipping the checks." >&2; exit 0; }
 exec bun "$(git rev-parse --show-toplevel)/scripts/pre-push.mjs" "$@"

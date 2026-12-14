@@ -20,7 +20,7 @@ const GATE = resolve(dirname(fileURLToPath(import.meta.url)), '../../scripts/che
 const workspace = mkdtempSync(join(tmpdir(), 'check-bun-pin-'));
 process.on('exit', () => rmSync(workspace, { recursive: true, force: true }));
 
-const PIN = '1.4.3';
+const PIN = '1.4.5';
 
 const SETUP_BUN = `jobs:
   build:
