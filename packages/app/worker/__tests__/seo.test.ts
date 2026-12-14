@@ -1,6 +1,14 @@
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { AUTH_STATE_STORAGE_KEY } from '@oxy.so/core/session';
 import { describe, expect, it } from 'vitest';
-import { ABOUT_SECTIONS, PUBLIC_PAGES, SITE_URL } from '../../src/shared/seo/pages';
+import {
+  DOWNLOAD_SECTIONS,
+  HOME_SECTIONS,
+  PUBLIC_PAGES,
+  SESSION_STORAGE_KEY,
+  SITE_URL,
+} from '../../src/shared/seo/pages';
 import worker from '../index.js';
 import { assetServer } from './asset-server';
 
@@ -170,27 +178,29 @@ describe('the head of a page', () => {
     expect(html).not.toContain('"><script>');
     expect(canonicalOf(html)).toBe(`${SITE_URL}/c/$&amp;%22%3E%3Cscript%3E`);
   });
-
-  it('hides the prerender with CSS in head before body', async () => {
-    const html = await (await get('/')).text();
-    // The hide style must appear before <body> and target the prerender element
-    const styleIdx = html.indexOf('seo-prerender-hide');
-    const bodyIdx = html.indexOf('<body');
-    expect(styleIdx).toBeGreaterThan(-1);
-    expect(styleIdx).toBeLessThan(bodyIdx);
-    expect(html).toContain('#static-page{display:none!important}');
-    // The noscript fallback restores the prerender for crawlers without JS
-    const noscriptIdx = html.indexOf('<noscript>');
-    const noscriptEnd = html.indexOf('</noscript>');
-    const noscriptContent = html.slice(noscriptIdx, noscriptEnd);
-    expect(noscriptContent).toContain('display:flex!important');
-    expect(noscriptContent).toContain('<style>');
-  });
 });
 
-/** What the Worker wrote inside `#root`, without the styles and the removal script. */
-const rootOf = (html: string) =>
-  html.match(/<div id="root">(<main id="static-page">[\s\S]*?<\/main>)/)?.[1] ?? '';
+/** What the Worker wrote over the app, without its guard script. */
+const rootOf = (html: string) => html.match(/<main id="static-page"[\s\S]*?<\/main>/)?.[0] ?? '';
+/** Runs the page's guard as a browser at `pathname` would; says whether the page was removed. */
+function guardRemoves(html: string, pathname: string, stored: Record<string, string> = {}) {
+  const script = html.match(/<\/main>\s*<script>([\s\S]*?)<\/script>/)?.[1] as string;
+  const path = html.match(/<main id="static-page" data-path="([^"]*)"/)?.[1];
+  let removed = false;
+  runInNewContext(script, {
+    location: { pathname },
+    localStorage: { getItem: (key: string) => stored[key] ?? null },
+    document: {
+      getElementById: () => ({
+        dataset: { path },
+        remove: () => {
+          removed = true;
+        },
+      }),
+    },
+  });
+  return removed;
+}
 const wordsOf = (markup: string) =>
   markup
     .replace(/<style>[\s\S]*?<\/style>/g, ' ')
@@ -207,18 +217,42 @@ describe('the words of a public page', () => {
     expect(rootOf(html)).not.toContain('undefined');
   });
 
+  it.each(Object.keys(PUBLIC_PAGES))(
+    'are on screen at %s without the app, outside its root',
+    async (path) => {
+      const html = await (await get(path)).text();
+      expect(html).not.toContain('display:none');
+      expect(html).not.toContain('<noscript><style');
+      expect(html).toContain('<div id="root"></div>');
+      expect(html.indexOf('<main id="static-page"')).toBeLessThan(html.indexOf('<div id="root">'));
+      expect(html.indexOf('static-page-style')).toBeLessThan(html.indexOf('<body'));
+    },
+  );
+
+  it('are taken down only where the screen is not theirs', async () => {
+    const home = await (await get('/')).text();
+    const session = { [AUTH_STATE_STORAGE_KEY]: '{}' };
+    expect(SESSION_STORAGE_KEY).toBe(AUTH_STATE_STORAGE_KEY);
+    expect(guardRemoves(home, '/')).toBe(false);
+    expect(guardRemoves(home, '/', session)).toBe(true);
+    // The service worker serves the document it last kept, whatever the address.
+    expect(guardRemoves(home, '/c/abc')).toBe(true);
+    const download = await (await get('/download')).text();
+    expect(guardRemoves(download, '/download/', session)).toBe(false);
+    expect(guardRemoves(download, '/')).toBe(true);
+  });
+
+  it('say on /download what its screen says under the panel', async () => {
+    const root = rootOf(await (await get('/download')).text());
+    const headings = [...root.matchAll(/<h2>(.*?)<\/h2>/g)];
+    expect(headings).toHaveLength(DOWNLOAD_SECTIONS.filter((s) => s.title || s.titleKey).length);
+  });
+
   it.each(Object.keys(PUBLIC_PAGES))('link from %s only to pages that answer', async (path) => {
     const root = rootOf(await (await get(path)).text());
     const local = [...root.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]);
     expect(local.length).toBeGreaterThan(0);
     for (const href of local) expect((await get(href)).status, href).toBe(200);
-  });
-
-  it("are rendered only inside the public pages' root div", async () => {
-    for (const path of Object.keys(PUBLIC_PAGES)) {
-      const html = await (await get(path)).text();
-      expect(html, path).toContain(`<main id="static-page">`);
-    }
   });
 
   it('open the home page on the intro’s own heading and subtitle', async () => {
@@ -229,7 +263,7 @@ describe('the words of a public page', () => {
   it('say what Alia is on the home page, one question at a time', async () => {
     const root = rootOf(await (await get('/')).text());
     const headings = [...root.matchAll(/<h2>(.*?)<\/h2>/g)].map((m) => m[1]);
-    expect(headings).toHaveLength(ABOUT_SECTIONS.length);
+    expect(headings).toHaveLength(HOME_SECTIONS.length);
     for (const heading of headings) expect(heading).toMatch(/\?$/);
     expect(root.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').length).toBeGreaterThanOrEqual(3000);
   });
@@ -246,7 +280,7 @@ describe('the words of a public page', () => {
 
   it('are kept to the public pages', async () => {
     for (const path of ['/shared/abc123', '/c/123', '/?token=sample', '/settings', '/nope']) {
-      expect(await (await get(path)).text(), path).not.toContain('<main id="static-page">');
+      expect(await (await get(path)).text(), path).not.toContain('id="static-page"');
     }
   });
 });

@@ -1,9 +1,10 @@
 import { useTranslation } from '@/shared/i18n/use-translation';
+import { useReplaceStaticPage } from '@/shared/seo/static-page';
 import { EmptyState } from '@oxy.so/bloom/empty-state';
 import { ErrorBoundary } from '@oxy.so/bloom/error-boundary';
 import { RiErrorWarningLine } from '@oxy.so/bloom/icons/RiErrorWarningLine';
 import { Screen } from '@oxy.so/bloom/screen';
-import React from 'react';
+import type React from 'react';
 import { View } from 'react-native';
 
 interface AppErrorBoundaryProps {
@@ -55,6 +56,7 @@ export function AppErrorBoundary({ children, fallback: Fallback }: AppErrorBound
 /** Default full-screen error fallback UI. */
 function ErrorFallback({ onRetry }: { onRetry: () => void }) {
   const { t } = useTranslation();
+  useReplaceStaticPage();
   return (
     <Screen scroll="content">
       <View className="flex-1 items-center justify-center p-6">

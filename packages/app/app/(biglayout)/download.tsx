@@ -1,6 +1,9 @@
 import { AliaLogo } from '@/shared/ui/alia-logo';
 import { useTranslation } from '@/shared/i18n/use-translation';
 import { PageHead } from '@/shared/seo/page-head';
+import { PageSections } from '@/shared/seo/page-sections';
+import { DOWNLOAD_SECTIONS, PLAY_STORE_URL } from '@/shared/seo/pages';
+import { useReplaceStaticPage } from '@/shared/seo/static-page';
 import { EmptyState } from '@oxy.so/bloom/empty-state';
 import { RiAndroidFill } from '@oxy.so/bloom/icons/RiAndroidFill';
 import { RiAppleFill } from '@oxy.so/bloom/icons/RiAppleFill';
@@ -11,12 +14,11 @@ import {
   SegmentedControlItem,
   SegmentedControlItemText,
 } from '@oxy.so/bloom/segmented-control';
-import { useRouter } from 'expo-router';
+import { Text } from '@oxy.so/bloom/typography';
+import { Link, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
-
-const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=onl.alia.app';
 
 type StorePlatform = 'android' | 'ios';
 
@@ -32,6 +34,7 @@ export default function DownloadScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const [platform, setPlatform] = useState<StorePlatform>('android');
+  useReplaceStaticPage();
 
   // On mobile web, redirect straight to the store
   useEffect(() => {
@@ -106,6 +109,19 @@ export default function DownloadScreen() {
                 description={t('subscribe.download.iosDescription')}
               />
             )}
+
+            {/* The web page's words, as the Worker writes them for this address. */}
+            {Platform.OS === 'web' ? (
+              <>
+                <Text className="text-center text-muted-foreground">
+                  {t('subscribe.download.metaDescription')}
+                </Text>
+                <PageSections sections={DOWNLOAD_SECTIONS} />
+                <Link href="/" className="text-sm text-muted-foreground underline">
+                  {t('subscribe.download.back')}
+                </Link>
+              </>
+            ) : null}
           </View>
         </ScreenScrollView>
       </Screen>
