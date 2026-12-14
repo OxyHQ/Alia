@@ -71,9 +71,16 @@ export const SESSION_STORAGE_KEY = 'oxy.auth.v1';
 
 /** The footer: who makes Alia, and where its terms and code are. */
 export const MAKER_URL = 'https://oxy.so/';
+/**
+ * Oxy's Consumer Health Data Privacy policy (Washington My Health My Data Act, Nevada SB370): a
+ * link of its own, beside the Privacy Policy and never folded into it.
+ */
+export const HEALTH_PRIVACY_URL = 'https://oxy.so/transparency/legal/health-privacy/';
+
 /** @type {{ labelKey: string, href: `https://${string}` }[]} */
 export const FOOTER_LINKS = [
   { labelKey: 'about.footer.privacy', href: 'https://oxy.so/transparency/legal/privacy/' },
+  { labelKey: 'about.footer.healthPrivacy', href: HEALTH_PRIVACY_URL },
   { labelKey: 'about.footer.terms', href: 'https://oxy.so/transparency/legal/terms/' },
   { labelKey: 'about.footer.source', href: 'https://github.com/OxyHQ/Alia' },
 ];

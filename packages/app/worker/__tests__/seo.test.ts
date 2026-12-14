@@ -273,6 +273,7 @@ describe('the words of a public page', () => {
     expect(footer).toContain('Alia is made by <a href="https://oxy.so/">Oxy</a>.');
     expect([...(footer ?? '').matchAll(/<a href="([^"]*)">([^<]*)<\/a>/g)].slice(1)).toMatchObject([
       { 1: 'https://oxy.so/transparency/legal/privacy/', 2: 'Privacy' },
+      { 1: 'https://oxy.so/transparency/legal/health-privacy/', 2: 'Consumer Health Data Privacy' },
       { 1: 'https://oxy.so/transparency/legal/terms/', 2: 'Terms' },
       { 1: 'https://github.com/OxyHQ/Alia', 2: 'Source code' },
     ]);

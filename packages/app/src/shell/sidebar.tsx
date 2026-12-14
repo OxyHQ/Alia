@@ -15,6 +15,7 @@ import {
 } from '@/shell/sidebar-menus';
 import { formatRelativeTime } from '@/shared/format/relative-time';
 import { GEMIES_URL } from '@/shared/routing/gemies';
+import { HEALTH_PRIVACY_URL } from '@/shared/seo/pages';
 import { GemieAvatar } from '@gemies/sdk';
 import type { Conversation } from '@gemies/sdk/model';
 import {
@@ -47,6 +48,7 @@ import { RiGiftLine } from '@oxy.so/bloom/icons/RiGiftLine';
 import { RiPlugLine } from '@oxy.so/bloom/icons/RiPlugLine';
 import { RiRobot2Line } from '@oxy.so/bloom/icons/RiRobot2Line';
 import { RiSettings4Line } from '@oxy.so/bloom/icons/RiSettings4Line';
+import { RiHeartPulseLine } from '@oxy.so/bloom/icons/RiHeartPulseLine';
 import { RiShieldLine } from '@oxy.so/bloom/icons/RiShieldLine';
 import { RiSmartphoneLine } from '@oxy.so/bloom/icons/RiSmartphoneLine';
 import type {
@@ -547,6 +549,15 @@ function useSidebarProps() {
       inAccountMenu: false,
       onPress: () => {
         void Linking.openURL(PRIVACY_URL);
+      },
+    },
+    {
+      key: 'health-privacy',
+      label: t('sidebar.consumerHealthPrivacy'),
+      icon: RiHeartPulseLine,
+      inAccountMenu: false,
+      onPress: () => {
+        void Linking.openURL(HEALTH_PRIVACY_URL);
       },
     },
     {

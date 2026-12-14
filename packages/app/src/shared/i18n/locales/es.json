@@ -381,6 +381,7 @@
     "logOut": "Cerrar sesión",
     "termsOfService": "Términos de Servicio",
     "privacyPolicy": "Política de Privacidad",
+    "consumerHealthPrivacy": "Privacidad de datos de salud del consumidor",
     "today": "Hoy",
     "yesterday": "Ayer",
     "previous7Days": "Últimos 7 días",
@@ -1754,6 +1755,7 @@
     "footer": {
       "madeBy": "Alia es un producto de",
       "privacy": "Privacidad",
+      "healthPrivacy": "Privacidad de datos de salud del consumidor",
       "terms": "Términos",
       "source": "Código fuente"
     }
