@@ -128,6 +128,8 @@ jobs:
 
   # Gates the release logic deploy-frontends.yml runs against production, and
   # the repository-wide wiring checks that read files and install nothing.
+  # Its steps are `bun run validate:wiring` (a step of `bun run check`), run one
+  # by one here because this job sets up no Bun: keep the two lists equal.
   deploy-script-test:
     name: Deploy Script Tests
     runs-on: ubuntu-latest
@@ -212,18 +214,18 @@ jobs:
 
       # One Biome pass over the whole repository: formatting, the recommended
       # lint preset, and the guards ported from the per-package ESLint configs
-      # it replaced (`biome.json` overrides; the Expo `process.env` rules are
-      # GritQL plugins under `biome-plugins/`). `biome ci` never writes, and
-      # fails on any formatting drift or lint error anywhere in the tree.
-      - name: Lint and format check (Biome)
-        run: bunx biome ci .
-
-      # The half of ESLint's `ban-ts-comment` Biome cannot express: the no-check
-      # pragma, and an expect-error with no description. Biome's GritQL plugins
-      # match syntax nodes and comments are trivia, so this is a script. It needs
-      # the installed `typescript` to read comments the way the compiler does.
-      - name: Check TypeScript directive comments
-        run: node scripts/check-ts-directives.mjs
+      # it replaced (`biome.jsonc` overrides; the Expo `process.env` rules are
+      # GritQL plugins under `biome-plugins/`). It never writes, and fails on
+      # any formatting drift or lint error anywhere in the tree.
+      #
+      # `bun run lint` is that pass (`biome check .`, read-only), then
+      # `scripts/check-ts-directives.mjs`: the half of ESLint's `ban-ts-comment`
+      # Biome cannot express: the no-check pragma, and an expect-error with no
+      # description. Biome's GritQL plugins match syntax nodes and comments are
+      # trivia, so that is a script. It needs the installed `typescript` to read
+      # comments the way the compiler does.
+      - name: Lint and format check (Biome, TypeScript directives)
+        run: bun run lint
 
       - name: Verify that gate can still fail
         run: node .github/scripts/test-check-ts-directives.mjs
@@ -258,17 +260,15 @@ jobs:
       # Enumerates the workspaces and requires each to be checked here, checked by
       # a named job elsewhere, explicitly excluded, or explicitly scriptless — so
       # a new package cannot join the repo unnoticed. See the script's header.
-      - name: Typecheck workspaces
-        run: bun .github/scripts/typecheck-workspaces.ts
-
+      #
       # `@alia/app`'s typecheck runs `expo customize tsconfig.json` first, because
       # `typedRoutes` is inert until `.expo/types/router.d.ts` exists: measured on
       # this tree, a `router.push('/not-a-route')` is a hard error with it and
       # passes clean without it. That command can also rewrite the tsconfig from
       # Expo's template, which would be a silent change to a tracked file — so it
-      # is asserted not to have.
-      - name: Assert the Expo generator did not rewrite tsconfig
-        run: git diff --exit-code packages/app/tsconfig.json
+      # is asserted not to have. `bun run typecheck` is both.
+      - name: Typecheck workspaces
+        run: bun run typecheck
 
       # `@alia/app` has had a `test` script and, until now, no job calling it —
       # a suite that cannot fail. The effort selector is
@@ -277,31 +277,29 @@ jobs:
       # visible to `tsc`. Mutation-verified when it was written — inverting the
       # small-screen gate fails three of the four cases, and deleting the
       # once-per-boundary guard fails exactly the case that names it.
-      - name: Test app
-        run: bun run --filter @alia/app test
+      #
+      # `bun run test` is that suite, then the alia.onl asset Worker's: CORS on
+      # the SDK's shared files, a year-long immutable cache on content-hashed
+      # files, a 404 (not the app shell) for a hashed name a deploy lacks. Plain
+      # `node --test`, no build.
+      - name: Test app and the asset Worker
+        run: bun run test
 
       # `require('…/thing.png')` is typed `any`, so `tsc` never resolves it: a
       # source file naming a deleted asset passes every gate here and fails in
       # Metro at runtime. It happened — the agent avatar's PNGs were deleted in
       # one PR and the last `require` of them removed in another, and the safe
       # order was luck.
-      - name: Verify every static asset a source file names exists
-        run: node scripts/check-static-assets.mjs
-
-      # The alia.onl Worker: CORS on the SDK's shared files, a
-      # year-long immutable cache on content-hashed files, a 404 (not the app
-      # shell) for a hashed name a deploy lacks. Plain `node --test`, no build.
-      - name: Test the asset Worker
-        run: node --test scripts/asset-worker.test.mjs
-
+      #
       # No client names a model: with nothing chosen a request carries no
       # `model` and the server's default answers. It spans every client source
       # tree, and every workspace the repo declares must be either walked by it
       # or classified as shipping no picker — so it is a script rather than any
       # one package's suite.
-      - name: Check no client hardcodes a model default
-        run: node scripts/check-model-defaults.mjs
-
+      #
       # Retired product routes and the retired app-agent lane (ADR 0020 §8).
-      - name: Check retired vocabulary cannot return
-        run: node scripts/check-retired-vocabulary.mjs
+      #
+      # `bun run validate:guards` runs these three: static assets, model
+      # defaults, retired vocabulary.
+      - name: Static assets, model defaults and retired vocabulary
+        run: bun run validate:guards

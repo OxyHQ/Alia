@@ -49,6 +49,7 @@ vi.mock('@/features/billing/ui/subscribe-shared', () => ({
   PageFooter: () => null,
   SubscribeHeader: () => null,
   PlanGrid: ({ onSubscribe }: { onSubscribe(id: string): void }) => (
+    // biome-ignore lint/correctness/noReactNativeRawText: a DOM <button> stub, not React Native
     <button onClick={() => onSubscribe('pro')}>Subscribe</button>
   ),
 }));

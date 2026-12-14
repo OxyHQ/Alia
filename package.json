@@ -9,7 +9,7 @@
   "workspaces": [
     "packages/app"
   ],
-  "packageManager": "bun@1.4.3",
+  "packageManager": "bun@1.4.5",
   "scripts": {
     "prepare": "node scripts/install-git-hooks.mjs || true",
     "verify": "bun scripts/pre-push.mjs --all",
@@ -18,9 +18,14 @@
     "build": "bun run --filter '*' build",
     "build:app": "bun run --filter @alia/app build",
     "start:app": "bun run --filter @alia/app start",
-    "lint": "biome check .",
+    "lint": "biome check . && node scripts/check-ts-directives.mjs",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
+    "typecheck": "bun .github/scripts/typecheck-workspaces.ts && git diff --exit-code packages/app/tsconfig.json",
+    "test": "bun run --filter @alia/app test && node --test scripts/asset-worker.test.mjs",
+    "check": "bun run validate:wiring && bun run doctor:oxy && bun run i18n:check && bun run lint && node .github/scripts/test-check-ts-directives.mjs && bun run typecheck && bun run test && bun run validate:guards",
+    "validate:wiring": "bash -n .github/scripts/*.sh && bash .github/scripts/test-deploy-scope.sh && node .github/scripts/test-check-static-assets.mjs && node scripts/check-bun-pin.mjs && node .github/scripts/test-check-bun-pin.mjs && node .github/scripts/check-workflow-concurrency.mjs",
+    "validate:guards": "node scripts/check-static-assets.mjs && node scripts/check-model-defaults.mjs && node scripts/check-retired-vocabulary.mjs",
     "doctor:oxy": "oxy-doctor --ci",
     "i18n:check": "oxy-doctor-i18n --ci",
     "android": "bun run --filter @alia/app android",
@@ -35,8 +40,8 @@
   ],
   "author": "",
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
-    "@oxy.so/doctor": "1.10.1",
+    "@biomejs/biome": "2.6.11",
+    "@oxy.so/doctor": "1.11.0",
     "typescript": "^5.9.3"
   },
   "dependencies": {

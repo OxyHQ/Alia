@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img alt="Bun" src="https://img.shields.io/badge/bun-1.4.3-440151?style=flat-square&logo=bun&logoColor=white">
+  <img alt="Bun" src="https://img.shields.io/badge/bun-1.4.5-440151?style=flat-square&logo=bun&logoColor=white">
   <img alt="Expo" src="https://img.shields.io/badge/Expo-58-440151?style=flat-square&logo=expo&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-440151?style=flat-square&logo=typescript&logoColor=white">
 </p>
@@ -65,6 +65,8 @@ bun run web    # or ios, or android
 | Build | `bun run build:app` |
 | Start | `bun run start:app` |
 | Lint / format (Biome) | `bun run lint` (check), `bun run lint:fix`, `bun run format` |
+| Typecheck / test | `bun run typecheck`, `bun run test` |
+| Everything CI runs | `bun run check` |
 
 > [!WARNING]
 > **Bumping an Expo SDK version touches three files, not one.** The root `package.json`

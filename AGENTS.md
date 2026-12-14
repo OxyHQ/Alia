@@ -6,10 +6,16 @@ La app del asistente de Oxy («el ChatGPT de Oxy»): app Expo (web, iOS y Androi
 
 ## Comandos
 
+| Command | Does |
+|---|---|
+| `bun run lint` | Read-only style and lint checks. |
+| `bun run format` | Writes formatting. |
+| `bun run typecheck` | Type checks. |
+| `bun run test` | Tests. |
+| `bun run check` | What CI runs: lint, typecheck and test together, never modifying files. |
+
 ```bash
 bun install
-bun run lint                                          # Biome; CI: bunx biome ci .
-bun run --filter @alia/app typecheck && bun run --filter @alia/app test
 bun run dev:app
 ```
 
@@ -45,7 +51,7 @@ Pregunta antes de: cambiar un contrato entre productos Oxy; ver `docs/agent-rule
 ## Pruebas
 
 - Cambio en `packages/app`: typecheck + test de la app.
-- Hecho = `bun run lint` y los tests del paquete tocado en verde, con CI verde en el PR.
+- Hecho = `bun run check` en verde, con CI verde en el PR.
 - Verifica con ejecuciones dirigidas del paquete afectado, no solo con la suite completa.
 
 ## PR y commits

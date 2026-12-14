@@ -28,16 +28,15 @@ A bun workspaces monorepo with one workspace, `packages/app`. The backend, `@gem
 
 ## Tests
 
-CI runs the following on every pull request, and each line runs locally as written:
+CI runs `bun run check` on every pull request, split across its jobs; it runs locally as written:
 
 ```bash
 bun install --frozen-lockfile
-bunx biome ci .                                   # Biome: format check + lint, whole repo
-node scripts/check-ts-directives.mjs
-bun .github/scripts/typecheck-workspaces.ts       # every workspace's typecheck (the app's included)
-bun run --filter @alia/app test
-node scripts/check-model-defaults.mjs
-node scripts/check-retired-vocabulary.mjs
+bun run check                                     # everything below, in CI's order; writes nothing
+bun run lint                                      # Biome (format check + lint, whole repo) and TS directive comments
+bun run typecheck                                 # every workspace's typecheck (the app's included)
+bun run test                                      # the app's vitest suite and the asset Worker's tests
+bun run format                                    # writes formatting
 ```
 
 Vitest everywhere. `ci.yml` has the full list, including the gates that prove each check can still fail.
