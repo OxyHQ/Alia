@@ -1,18 +1,9 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": ["@oxy.so/doctor/biome"],
+  // The base's files.includes are concatenated with these: only Alia's own exclusions.
   "files": {
-    // The base's list restated (arrays replace), without its leading "**": Biome 2.6
-    // refuses a second catch-all over an extended one (noBiomeFirstException).
     "includes": [
-      "!**/node_modules",
-      "!.worktrees",
-      "!**/dist",
-      "!**/coverage",
-      "!**/.expo",
-      "!**/.next",
-      "!**/drizzle/meta",
-      "!**/*.generated.*",
       "!packages/app/tsconfig.json",
       "!packages/app/scripts/perf/baseline",
       "!packages/app/scripts/visual/baseline",
