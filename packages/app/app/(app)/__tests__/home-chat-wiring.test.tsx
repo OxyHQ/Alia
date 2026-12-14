@@ -23,6 +23,7 @@ import { APP_ROOT } from '@/shared/testing/app-root';
  */
 
 const auth = vi.hoisted(() => ({ isAuthenticated: true, isAuthResolved: true }));
+const device = vi.hoisted(() => ({ mayHoldSession: false }));
 const captured = vi.hoisted(() => ({
   screen: [] as Record<string, unknown>[],
   dismiss: null as null | (() => void),
@@ -33,7 +34,11 @@ vi.mock('@/shared/i18n/use-translation', () => ({
   useTranslation: () => ({ t: (key: string) => key, locale: 'en' }),
 }));
 vi.mock('expo-router/head', () => ({ default: () => null }));
-vi.mock('@oxy.so/bloom/ai-chat', () => ({ AiChatMobileHeader: () => null }));
+vi.mock('@oxy.so/bloom/ai-chat', () => ({ AiChatHeader: () => null }));
+vi.mock('@oxy.so/bloom/typography', () => ({ Text: () => null }));
+vi.mock('@/shared/platform/stored-session', () => ({
+  mayHoldSession: () => device.mayHoldSession,
+}));
 vi.mock('@/features/chat/ui/chat-workspace', async () => {
   const ReactModule = await import('react');
   return {
@@ -89,6 +94,7 @@ function mount() {
 beforeEach(() => {
   auth.isAuthenticated = true;
   auth.isAuthResolved = true;
+  device.mayHoldSession = false;
   captured.screen = [];
   captured.dismiss = null;
 });
@@ -119,9 +125,32 @@ describe('the new-chat route', () => {
   it('waits to know who is signed in rather than flashing the intro at someone who is', () => {
     auth.isAuthenticated = false;
     auth.isAuthResolved = false;
+    device.mayHoldSession = true;
     const renderer = mount();
 
     expect(renderer.root.findAllByType('IntroWords' as never)).toHaveLength(0);
+  });
+
+  it('is the intro from the first frame where there is no session to resolve', () => {
+    auth.isAuthenticated = false;
+    auth.isAuthResolved = false;
+    const renderer = mount();
+
+    expect(renderer.root.findAllByType('IntroWords' as never)).toHaveLength(1);
+    expect(renderer.root.findAllByType('ConversationScreen' as never)).toHaveLength(0);
+  });
+
+  it('gives way to the chat when the boot turns up a session of its own', () => {
+    auth.isAuthenticated = false;
+    auth.isAuthResolved = false;
+    const renderer = mount();
+
+    auth.isAuthenticated = true;
+    auth.isAuthResolved = true;
+    act(() => renderer.update(<ChatPage />));
+
+    expect(renderer.root.findAllByType('IntroWords' as never)).toHaveLength(0);
+    expect(renderer.root.findAllByType('ConversationScreen' as never)).toHaveLength(1);
   });
 });
 

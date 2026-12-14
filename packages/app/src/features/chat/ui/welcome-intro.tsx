@@ -1,11 +1,14 @@
-import { AboutAlia } from '@/features/chat/ui/about-alia';
 import { useTranslation } from '@/shared/i18n/use-translation';
 import { useColorScheme } from '@/shared/platform/useColorScheme';
+import { PageFooter, PageSections } from '@/shared/seo/page-sections';
+import { HOME_SECTIONS } from '@/shared/seo/pages';
+import { staticPage } from '@/shared/seo/static-page';
 import { GemieAvatar, AmbientField, PARALLAX_DURATION, PARALLAX_EASE } from '@gemies/sdk';
 import { Button } from '@oxy.so/bloom/button';
 import { useColorTokens } from '@oxy.so/bloom/theme';
 import { fontFamilyStyle, Text } from '@oxy.so/bloom/typography';
 import { useAuth } from '@oxy.so/services/ui/client';
+import { Link } from 'expo-router';
 import { useScreenOnShow } from '@/shared/platform/use-screen-on-show';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
@@ -102,10 +105,17 @@ export function WelcomeIntro({
   // The headline steps up on a tablet or wider window.
   const wide = window.width >= 768;
   const { signIn } = useAuth();
+  // On the web the intro is alia.onl's home page: its first screen is the hero, and what Alia is
+  // follows below it, in the container's own scroll. A device's intro is the hero alone.
+  const onWeb = Platform.OS === 'web';
   // A route pushed over the intro keeps it mounted; its field stops meanwhile.
   const onShow = useScreenOnShow();
 
   const headline = t('welcome.intro.headline');
+  // Over the Worker's page, the words are already on screen: they are painted whole and at rest,
+  // and nothing enters. `0` is before the entrance, `1` at rest.
+  const [takingOver] = useState(() => staticPage() !== null);
+  const rest = takingOver ? 1 : 0;
   const [typed, setTyped] = useState(0);
   const [exiting, setExiting] = useState(false);
   const [bodyHeight, setBodyHeight] = useState(0);
@@ -115,10 +125,10 @@ export function WelcomeIntro({
   const pointerY = useSharedValue(0);
 
   // Entrance drivers — each element has its own duration and delay.
-  const headlineIn = useSharedValue(0);
-  const reveal = useSharedValue(0);
-  const subtitleIn = useSharedValue(0);
-  const ctaIn = useSharedValue(0);
+  const headlineIn = useSharedValue(rest);
+  const reveal = useSharedValue(rest);
+  const subtitleIn = useSharedValue(rest);
+  const ctaIn = useSharedValue(rest);
   // Exit drivers, 0 at rest and 1 once the element has fallen.
   const markFall = useSharedValue(0);
   const headlineFall = useSharedValue(0);
@@ -135,6 +145,7 @@ export function WelcomeIntro({
   // Reveal the headline one character at a time; the interval clears itself
   // once the whole string is out.
   useEffect(() => {
+    if (takingOver) return undefined;
     setTyped(0);
     const id = setInterval(() => {
       setTyped((n) => {
@@ -146,7 +157,8 @@ export function WelcomeIntro({
       });
     }, TYPE_INTERVAL);
     return () => clearInterval(id);
-  }, [headline]);
+  }, [headline, takingOver]);
+  const shownCharacters = takingOver ? headline.length : typed;
 
   const startExit = () => {
     if (exiting) return;
@@ -268,10 +280,6 @@ export function WelcomeIntro({
     />
   );
 
-  // On the web the intro is alia.onl's home page: its first screen is the hero, and what Alia is
-  // follows below it, in the container's own scroll. A device's intro is the hero alone.
-  const onWeb = Platform.OS === 'web';
-
   const hero = (
     <View
       className="items-center justify-center px-7 py-6"
@@ -294,6 +302,8 @@ export function WelcomeIntro({
                 the SDK's GemieWelcomeMessage — Text's own font-sans, no
                 display face. Editorial size stays. */}
             <Text
+              role="heading"
+              aria-level={1}
               style={[
                 fontFamilyStyle('display'),
                 {
@@ -305,9 +315,9 @@ export function WelcomeIntro({
                 },
               ]}
             >
-              {headline.slice(0, typed)}
+              {headline.slice(0, shownCharacters)}
             </Text>
-            <Caret done={typed >= headline.length} />
+            <Caret done={shownCharacters >= headline.length} />
           </Animated.View>
         </Animated.View>
 
@@ -326,6 +336,11 @@ export function WelcomeIntro({
               <Button tone="neutral" appearance="plain" size="sm" onPress={startExit}>
                 {t('welcome.intro.skip')}
               </Button>
+              {onWeb ? (
+                <Link href="/download" className="text-sm text-muted-foreground underline">
+                  {t('subscribe.download.title')}
+                </Link>
+              ) : null}
             </Animated.View>
           </View>
         </Animated.View>
@@ -337,7 +352,10 @@ export function WelcomeIntro({
     <View className="w-full">
       {hero}
       <Animated.View className="items-center px-7" style={ctaStyle}>
-        <AboutAlia />
+        <View className="w-full max-w-[520px] gap-8 pb-12 pt-6">
+          <PageSections sections={HOME_SECTIONS} />
+          <PageFooter />
+        </View>
       </Animated.View>
     </View>
   ) : (

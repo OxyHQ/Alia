@@ -8,12 +8,16 @@
 
 export const SITE_URL = 'https://alia.onl';
 
+/** A section of a public page: its heading, if it has one, and its paragraphs. */
+/** @typedef {{ titleKey?: string, title?: string, bodyKeys: string[] }} PageSection */
+
 /**
- * What the home page says about Alia under its first screen, one question per section, in the
- * order both the Worker's HTML and the signed-out screen (`about-alia.tsx`) print them. The words
+ * What the home page says about Alia under its first screen, one question per section. The words
  * are `about.sections.<id>` in the catalogues.
+ *
+ * @type {PageSection[]}
  */
-export const ABOUT_SECTIONS = [
+export const HOME_SECTIONS = [
   'what',
   'tasks',
   'memory',
@@ -25,7 +29,45 @@ export const ABOUT_SECTIONS = [
   'signIn',
   'gemies',
   'code',
+].map((id) => ({
+  titleKey: `about.sections.${id}.title`,
+  bodyKeys: [`about.sections.${id}.body`],
+}));
+
+/** What `/download` says under its panel. @type {PageSection[]} */
+export const DOWNLOAD_SECTIONS = [
+  { title: 'iOS', bodyKeys: ['subscribe.download.iosTitle', 'subscribe.download.iosDescription'] },
+  { bodyKeys: ['about.summary'] },
+  { bodyKeys: ['welcome.intro.subtitle'] },
+  {
+    titleKey: 'settings.assistant.proactive.emailTitle',
+    bodyKeys: ['settings.assistant.proactive.aliaEmailDescription'],
+  },
+  { titleKey: 'nav.memory', bodyKeys: ['settings.assistant.memory.niloDescription'] },
+  { titleKey: 'skills.title', bodyKeys: ['skills.subtitle'] },
+  {
+    titleKey: 'nav.personalization',
+    bodyKeys: [
+      'settings.aliaLanguage.description',
+      'settings.responseLength.description',
+      'settings.voicePreference.description',
+    ],
+  },
 ];
+
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=onl.alia.app';
+
+/**
+ * The page the Worker writes for a public address, outside the app's own `#root`. The screen that
+ * paints the same words takes it down (`static-page.ts`).
+ */
+export const STATIC_PAGE_ID = 'static-page';
+
+/**
+ * Where Oxy keeps a browser's session (`AUTH_STATE_STORAGE_KEY` of `@oxy.so/core`, which this
+ * module cannot import): with one, `/` is the person's chat and not the public page.
+ */
+export const SESSION_STORAGE_KEY = 'oxy.auth.v1';
 
 /** The footer: who makes Alia, and where its terms and code are. */
 export const MAKER_URL = 'https://oxy.so/';

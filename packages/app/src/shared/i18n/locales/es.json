@@ -1750,6 +1750,7 @@
         "body": "La app de Alia para web, iOS y Android está publicada en GitHub en OxyHQ/Alia. El servicio que hay detrás, que ejecuta las conversaciones, la memoria y el trabajo en segundo plano, se desarrolla aparte en OxyHQ/Gemies."
       }
     },
+    "summary": "Alia es el asistente de Oxy: actúa por ti en tus apps de Oxy y trabaja en segundo plano. Funciona en la web en alia.onl, y la app de Android y la de iOS están en camino. Tus propios agentes, los gemies, viven en Gemies.",
     "footer": {
       "madeBy": "Alia es un producto de",
       "privacy": "Privacidad",

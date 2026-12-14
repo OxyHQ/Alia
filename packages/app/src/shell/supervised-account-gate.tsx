@@ -4,6 +4,7 @@ import { useOxy, useSupervision } from '@oxy.so/services/ui/client';
 import type React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from '@/shared/i18n/use-translation';
+import { useReplaceStaticPage } from '@/shared/seo/static-page';
 
 /** The supervision states in which Oxy refuses an account's use of the assistant. */
 const SUPERVISED_STATUSES: ReadonlySet<string> = new Set(['active', 'orphaned']);
@@ -31,10 +32,15 @@ export function isSupervisedStatus(status: string | undefined | null): boolean {
  * guardian invites one.
  */
 export function SupervisedAccountGate({ children }: { children: React.ReactNode }) {
-  const { t } = useTranslation();
-  const { showBottomSheet } = useOxy();
   const supervision = useSupervision();
   if (!isSupervisedStatus(supervision.value?.self?.status)) return children;
+  return <SupervisedNotice />;
+}
+
+function SupervisedNotice() {
+  const { t } = useTranslation();
+  const { showBottomSheet } = useOxy();
+  useReplaceStaticPage();
   return (
     <View style={{ flex: 1, justifyContent: 'center' }} testID="supervised-account-notice">
       <EmptyState
