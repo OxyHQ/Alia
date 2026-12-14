@@ -381,6 +381,7 @@
     "logOut": "Log out",
     "termsOfService": "Terms of Service",
     "privacyPolicy": "Privacy Policy",
+    "consumerHealthPrivacy": "Consumer Health Data Privacy",
     "today": "Today",
     "yesterday": "Yesterday",
     "previous7Days": "Previous 7 days",
@@ -1754,6 +1755,7 @@
     "footer": {
       "madeBy": "Alia is made by",
       "privacy": "Privacy",
+      "healthPrivacy": "Consumer Health Data Privacy",
       "terms": "Terms",
       "source": "Source code"
     }
