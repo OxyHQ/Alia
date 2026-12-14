@@ -1701,5 +1701,60 @@
         "verified": "Verificado"
       }
     }
+  },
+  "about": {
+    "pageTitle": "Alia: el asistente que trabaja en todas tus apps de Oxy | Oxy",
+    "sections": {
+      "what": {
+        "title": "¿Qué es Alia?",
+        "body": "Alia es el asistente de Oxy. Hablas con él en un solo chat, escribiendo o dictando, y actúa por ti en tus apps de Oxy. Recuerda lo que importa, trabaja con las herramientas que conectas y sigue con las tareas largas en segundo plano mientras haces otra cosa."
+      },
+      "tasks": {
+        "title": "¿Qué le puedes pedir a Alia?",
+        "body": "Haz una pregunta o encárgale un trabajo entero. Alia puede buscar en la web y leer páginas, crear archivos, ejecutar código e investigar un tema a fondo. Puede convertir lo que encuentra en informes, presentaciones y paneles, y puedes adjuntar fotos y documentos para que trabaje con tu propio material."
+      },
+      "memory": {
+        "title": "¿Recuerda Alia lo que le cuentas?",
+        "body": "Sí. Lo que Alia recuerda de ti se guarda en la base de datos de recuerdos de tu espacio de Nilo, donde puedes leer, editar o borrar cualquier parte. Si una conversación no debe guardarse, empieza un chat temporal: nunca se guarda, así que después no se puede compartir."
+      },
+      "tools": {
+        "title": "¿Con qué apps y herramientas trabaja Alia?",
+        "body": "Alia se conecta a otros servicios mediante conectores MCP, de los servidores de los propios proveedores y del registro oficial de MCP y el catálogo de Docker. Tú inicias sesión en cada proveedor. Las habilidades añaden instrucciones y archivos que Alia carga cuando una petición encaja, y tú eliges cuáles instalar."
+      },
+      "models": {
+        "title": "¿Qué modelos de IA usa Alia?",
+        "body": "Alia no tiene un modelo propio. Tú eliges un nivel de potencia, desde Auto e Instantáneo hasta Ultra, y Oxy elige el modelo que hay detrás. También puedes ejecutar un modelo en tu propio ordenador con un servidor local como Ollama, LM Studio o vLLM y usarlo desde Alia."
+      },
+      "voice": {
+        "title": "¿Se puede hablar con Alia por voz?",
+        "body": "Sí. Puedes dictar un mensaje en lugar de escribirlo, o empezar una llamada de voz y conversar en voz alta, con voz femenina o masculina. Las llamadas de voz forman parte de los planes de pago. Tus chats quedan en la barra lateral, donde puedes buscarlos, exportarlos o compartirlos."
+      },
+      "audience": {
+        "title": "¿Para quién es Alia?",
+        "body": "Alia es para quien usa las apps de Oxy y quiere un único asistente que conserve su contexto en lugar de empezar de cero cada vez. Puedes agrupar chats en proyectos y guardar documentos en una biblioteca. No está disponible en cuentas supervisadas, donde el asistente permanece desactivado."
+      },
+      "platforms": {
+        "title": "¿En qué plataformas funciona Alia?",
+        "body": "Alia funciona en la web en alia.onl, en el navegador de un ordenador o de un teléfono, y puedes instalarlo desde el navegador como una app. La app de Android y la app de iOS están en camino."
+      },
+      "signIn": {
+        "title": "¿Cómo se inicia sesión en Alia?",
+        "body": "Con tu cuenta de Oxy, la misma que usas en todas las apps de Oxy, así que no hay una contraseña aparte para Alia. Puedes curiosear sin cuenta; Alia te pide iniciar sesión cuando envías un mensaje."
+      },
+      "gemies": {
+        "title": "¿En qué se diferencia Alia de un gemie?",
+        "body": "Alia es el gemie oficial que viene con todas las apps de Oxy, listo para usar. Los gemies que creas tú, cada uno con su cuenta, su memoria y su forma de trabajar, viven en Gemies, en gemies.ai. Alia puede consultarles por ti sin salir de tu chat."
+      },
+      "code": {
+        "title": "¿Dónde está el código de Alia?",
+        "body": "La app de Alia para web, iOS y Android está publicada en GitHub en OxyHQ/Alia. El servicio que hay detrás, que ejecuta las conversaciones, la memoria y el trabajo en segundo plano, se desarrolla aparte en OxyHQ/Gemies."
+      }
+    },
+    "footer": {
+      "madeBy": "Alia es un producto de",
+      "privacy": "Privacidad",
+      "terms": "Términos",
+      "source": "Código fuente"
+    }
   }
 }

@@ -5,8 +5,11 @@
  */
 import en from '../src/shared/i18n/locales/en.json' with { type: 'json' };
 import {
+  ABOUT_SECTIONS,
   canonicalPath,
   canonicalUrl,
+  FOOTER_LINKS,
+  MAKER_URL,
   PUBLIC_PAGES,
   pageText,
   SITE_URL,
@@ -26,9 +29,10 @@ const t = (key) => key.split('.').reduce((node, part) => node[part], en);
 const SOCIAL_IMAGE = `${SITE_URL}/og-image-editorial.jpg?v=28a5732f42`;
 const SOCIAL_IMAGE_ALT = 'A person holds the large purple, flower-shaped Alia logo.';
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=onl.alia.app';
-/** What `llms.txt` and the README say Alia is. */
-const ABOUT =
-  "Alia is Oxy's assistant: it acts for you in your Oxy apps and works in the background. It runs on the web at alia.onl, with an Android app and an iOS app on the way. Your own agents, the gemies, live in Gemies.";
+/** What `llms.txt` and the README say Alia is: its one-line definition, then where it runs. */
+const DEFINITION =
+  "Alia is Oxy's assistant: it acts for you in your Oxy apps and works in the background.";
+const ABOUT = `${DEFINITION} It runs on the web at alia.onl, with an Android app and an iOS app on the way. Your own agents, the gemies, live in Gemies.`;
 
 const escapeHtml = (value) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -36,24 +40,54 @@ const escapeHtml = (value) =>
 const meta = (attribute, name, content) =>
   `<meta ${attribute}="${name}" content="${escapeHtml(content)}" />`;
 
+/**
+ * Who Alia is, as the graph every Oxy product declares: Oxy (the same node on every site, named by
+ * others only by its `@id`), Alia the brand, its website and its app.
+ */
 function structuredData() {
-  const organization = {
-    '@type': 'Organization',
-    '@id': 'https://oxy.so/#organization',
-    name: 'Oxy',
-    url: 'https://oxy.so',
-  };
-  const website = {
-    '@type': 'WebSite',
-    '@id': `${SITE_URL}/#website`,
-    name: 'Alia',
-    url: `${SITE_URL}/`,
-    description: pageText('/', t).description,
-    publisher: { '@id': organization['@id'] },
-  };
+  const oxy = { '@id': 'https://oxy.so/#organization' };
+  const brand = { '@id': `${SITE_URL}/#organization` };
+  const url = `${SITE_URL}/`;
   const json = JSON.stringify({
     '@context': 'https://schema.org',
-    '@graph': [organization, website],
+    '@graph': [
+      {
+        '@type': 'Organization',
+        ...oxy,
+        name: 'Oxy',
+        legalName: 'Oxy Platforms, Inc.',
+        url: MAKER_URL,
+      },
+      {
+        '@type': ['Organization', 'Brand'],
+        ...brand,
+        name: 'Alia',
+        alternateName: 'Alia by Oxy',
+        url,
+        logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 },
+        description: DEFINITION,
+        parentOrganization: oxy,
+        sameAs: ['https://github.com/OxyHQ/Alia', 'https://oxy.so/apps/alia/'],
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        name: 'Alia',
+        url,
+        inLanguage: 'en',
+        publisher: brand,
+      },
+      {
+        '@type': 'SoftwareApplication',
+        '@id': `${SITE_URL}/#app`,
+        name: 'Alia',
+        url,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Web',
+        publisher: oxy,
+        brand,
+      },
+    ],
   });
   return `<script type="application/ld+json">${json.replace(/</g, '\\u003c')}</script>`;
 }
@@ -87,6 +121,16 @@ const feature = (headingKey, ...keys) =>
 
 const memory = () => feature('nav.memory', 'settings.assistant.memory.niloDescription');
 const skills = () => feature('skills.title', 'skills.subtitle');
+/** The home page's questions and answers (`ABOUT_SECTIONS`). */
+const about = () =>
+  ABOUT_SECTIONS.map((id) =>
+    feature(`about.sections.${id}.title`, `about.sections.${id}.body`),
+  ).join('');
+
+const footer = () =>
+  `<footer><p>${escapeHtml(t('about.footer.madeBy'))} ${link(MAKER_URL, 'Oxy')}.</p><nav>${FOOTER_LINKS.map(
+    ({ labelKey, href }) => link(href, t(labelKey)),
+  ).join(' ')}</nav></footer>`;
 const preferences = () =>
   feature(
     'nav.personalization',
@@ -106,14 +150,8 @@ const STATIC_PAGES = {
       paragraph(t('welcome.intro.subtitle')),
       link('/download', t('subscribe.download.title')),
     ],
-    sections: [
-      paragraph(ABOUT),
-      memory(),
-      skills(),
-      feature('gemie.connectors.store.title', 'gemie.connectors.store.description'),
-      preferences(),
-      feature('settings.localModels.title', 'settings.localModels.description'),
-    ],
+    sections: [about()],
+    footer: footer(),
   }),
   '/download': () => ({
     hero: [
@@ -146,11 +184,11 @@ const STATIC_PAGES = {
  * crawlers without JS see it, as intended.
  */
 function staticPage(path) {
-  const { hero, sections } = STATIC_PAGES[path]();
+  const { hero, sections, footer = '' } = STATIC_PAGES[path]();
   return `<main id="static-page">
 <header>${hero.join('')}</header>
 <div>${sections.join('')}</div>
-</main>`;
+${footer}</main>`;
 }
 
 /**
@@ -183,14 +221,16 @@ export function renderDocument(shell, url, found) {
   }
 
   const prerenderHide = `<style id="seo-prerender-hide">#static-page{display:none!important}</style>
-<noscript><style>#static-page{display:flex!important;flex:1;overflow-y:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f9f2f6;color:#100d11;text-align:center}
-#static-page header{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 28px}
+<noscript><style>#static-page{display:flex!important;flex-direction:column;flex:1;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f9f2f6;color:#100d11;text-align:center}
+#static-page header{box-sizing:border-box;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 28px}
 #static-page div{display:flex;flex-direction:column;align-items:center;gap:32px;padding:0 28px 48px}
 #static-page h1{margin:0;font-size:36px;line-height:40px;font-weight:300}
 #static-page h2{margin:0 0 8px;font-size:20px;font-weight:400}
 #static-page p{margin:0;max-width:520px;line-height:1.5;opacity:.7}
 #static-page section p+p{margin-top:8px}
 #static-page a{color:inherit;font-size:14px}
+#static-page footer{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 28px 48px;font-size:14px}
+#static-page nav{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
 @media (min-width:768px){#static-page h1{font-size:48px;line-height:48px}}
 @media (prefers-color-scheme:dark){#static-page{background:#100d11;color:#f9f2f6}}</style></noscript>`;
   let html = shell.replace(/<\/head>/i, () => `${head.join('')}${prerenderHide}</head>`);
