@@ -1701,5 +1701,60 @@
         "verified": "Verified"
       }
     }
+  },
+  "about": {
+    "pageTitle": "Alia: the assistant that works across your Oxy apps | Oxy",
+    "sections": {
+      "what": {
+        "title": "What is Alia?",
+        "body": "Alia is Oxy's assistant. You talk to it in one chat, by writing or dictating, and it acts for you in your Oxy apps. It remembers what matters, works across the tools you connect and carries on with longer tasks in the background while you do something else."
+      },
+      "tasks": {
+        "title": "What can you ask Alia to do?",
+        "body": "Ask a question, or hand over a whole job. Alia can search the web and read pages, make files, run code and research a subject in depth. It can turn what it finds into reports, decks and dashboards, and you can attach photos and documents so it works from your own material."
+      },
+      "memory": {
+        "title": "Does Alia remember what you tell it?",
+        "body": "Yes. What Alia remembers about you is saved in the memories database of your Nilo workspace, where you can read, edit or delete any of it. When a conversation should not be kept, start a temporary chat: it is never saved, so it cannot be shared afterwards."
+      },
+      "tools": {
+        "title": "Which apps and tools does Alia work with?",
+        "body": "Alia connects to other services through MCP connectors, from the providers' own servers and from the official MCP Registry and Docker's catalogue. You sign in with each provider yourself. Skills add instructions and files that Alia loads when a request matches them, and you choose which ones to install."
+      },
+      "models": {
+        "title": "Which AI models does Alia use?",
+        "body": "Alia has no model of its own. You pick a power level, from Auto and Instant up to Ultra, and Oxy chooses the model behind it. You can also run a model on your own computer with a local server such as Ollama, LM Studio or vLLM, and use it from Alia."
+      },
+      "voice": {
+        "title": "Can you talk to Alia by voice?",
+        "body": "Yes. You can dictate a message instead of typing it, or start a voice call and have the conversation out loud, with a female or a male voice. Voice calls are part of the paid plans. Your chats stay in the sidebar, where you can search, export or share them."
+      },
+      "audience": {
+        "title": "Who is Alia for?",
+        "body": "Alia is for people who use Oxy apps and want one assistant that keeps their context instead of starting from zero every time. You can file chats into projects and keep documents in a library. It is not available to supervised accounts, where the assistant stays turned off."
+      },
+      "platforms": {
+        "title": "Which platforms does Alia run on?",
+        "body": "Alia runs on the web at alia.onl, in a browser on a computer or a phone, and you can install it from the browser like an app. An Android app and an iOS app are on the way."
+      },
+      "signIn": {
+        "title": "How do you sign in to Alia?",
+        "body": "With your Oxy account, the same one you use in every Oxy app, so there is no separate Alia password to remember. You can look around without an account; sending a message is when Alia asks you to sign in."
+      },
+      "gemies": {
+        "title": "How is Alia different from a gemie?",
+        "body": "Alia is the official gemie that comes with every Oxy app, ready to use. The gemies you create yourself, each with its own account, memory and way of working, live in Gemies at gemies.ai. Alia can consult them for you without leaving your chat."
+      },
+      "code": {
+        "title": "Where is Alia's code?",
+        "body": "The Alia app for web, iOS and Android is published on GitHub in OxyHQ/Alia. The service behind it, which runs conversations, memory and background work, is developed separately in OxyHQ/Gemies."
+      }
+    },
+    "footer": {
+      "madeBy": "Alia is made by",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "source": "Source code"
+    }
   }
 }

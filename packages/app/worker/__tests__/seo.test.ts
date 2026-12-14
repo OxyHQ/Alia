@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PUBLIC_PAGES, SITE_URL } from '../../src/shared/seo/pages';
+import { ABOUT_SECTIONS, PUBLIC_PAGES, SITE_URL } from '../../src/shared/seo/pages';
 import worker from '../index.js';
 import { assetServer } from './asset-server';
 
@@ -132,13 +132,36 @@ describe('the head of a page', () => {
     }
   });
 
-  it('declares the organization and the website', async () => {
+  it('declares Oxy, then Alia as its brand, website and app', async () => {
     const html = await (await get('/')).text();
     const json = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)?.[1];
-    const types = JSON.parse(json as string)['@graph'].map(
-      (node: { '@type': string }) => node['@type'],
-    );
-    expect(types).toEqual(['Organization', 'WebSite']);
+    const [oxy, brand, website, app] = JSON.parse(json as string)['@graph'];
+    const oxyRef = { '@id': 'https://oxy.so/#organization' };
+    const brandRef = { '@id': `${SITE_URL}/#organization` };
+    expect(oxy).toEqual({
+      '@type': 'Organization',
+      ...oxyRef,
+      name: 'Oxy',
+      legalName: 'Oxy Platforms, Inc.',
+      url: 'https://oxy.so/',
+    });
+    expect(brand).toMatchObject({
+      '@type': ['Organization', 'Brand'],
+      ...brandRef,
+      name: 'Alia',
+      alternateName: 'Alia by Oxy',
+      parentOrganization: oxyRef,
+      sameAs: ['https://github.com/OxyHQ/Alia', 'https://oxy.so/apps/alia/'],
+    });
+    expect(brand.logo.url).toBe(`${SITE_URL}/icon-512.png`);
+    expect(website).toMatchObject({ '@type': 'WebSite', publisher: brandRef });
+    expect(app).toMatchObject({
+      '@type': 'SoftwareApplication',
+      applicationCategory: 'UtilitiesApplication',
+      publisher: oxyRef,
+      brand: brandRef,
+    });
+    expect(app).not.toHaveProperty('offers');
     expect(html.indexOf('application/ld+json')).toBeLessThan(html.indexOf('</head>'));
   });
 
@@ -203,6 +226,24 @@ describe('the words of a public page', () => {
     expect(rootOf(html)).toMatch(/<header><h1>Meet Alia<\/h1><p>An assistant that remembers/);
   });
 
+  it('say what Alia is on the home page, one question at a time', async () => {
+    const root = rootOf(await (await get('/')).text());
+    const headings = [...root.matchAll(/<h2>(.*?)<\/h2>/g)].map((m) => m[1]);
+    expect(headings).toHaveLength(ABOUT_SECTIONS.length);
+    for (const heading of headings) expect(heading).toMatch(/\?$/);
+    expect(root.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').length).toBeGreaterThanOrEqual(3000);
+  });
+
+  it('close the home page on a footer naming Oxy', async () => {
+    const footer = rootOf(await (await get('/')).text()).match(/<footer>[\s\S]*<\/footer>/)?.[0];
+    expect(footer).toContain('Alia is made by <a href="https://oxy.so/">Oxy</a>.');
+    expect([...(footer ?? '').matchAll(/<a href="([^"]*)">([^<]*)<\/a>/g)].slice(1)).toMatchObject([
+      { 1: 'https://oxy.so/transparency/legal/privacy/', 2: 'Privacy' },
+      { 1: 'https://oxy.so/transparency/legal/terms/', 2: 'Terms' },
+      { 1: 'https://github.com/OxyHQ/Alia', 2: 'Source code' },
+    ]);
+  });
+
   it('are kept to the public pages', async () => {
     for (const path of ['/shared/abc123', '/c/123', '/?token=sample', '/settings', '/nope']) {
       expect(await (await get(path)).text(), path).not.toContain('<main id="static-page">');
@@ -216,8 +257,10 @@ describe('the social card', () => {
     expect(html).toContain(
       'property="og:image" content="https://alia.onl/og-image-editorial.jpg?v=28a5732f42"',
     );
-    expect(html).toContain('<meta property="og:title" content="Alia | Oxy" />');
-    expect(html).toContain('<meta name="twitter:title" content="Alia | Oxy" />');
+    const title = 'Alia: the assistant that works across your Oxy apps | Oxy';
+    expect(html).toContain(`<title>${title}</title>`);
+    expect(html).toContain(`<meta property="og:title" content="${title}" />`);
+    expect(html).toContain(`<meta name="twitter:title" content="${title}" />`);
     expect(html).toMatch(/<meta name="twitter:description" content="Meet Alia\. [^"]+" \/>/);
     for (const path of ['/download', '/shared/abc123', '/c/123', '/?token=sample', '/nope']) {
       expect(await (await get(path)).text(), path).not.toContain('og-image-editorial.jpg');
@@ -239,6 +282,10 @@ describe('the files a crawler reads', () => {
     for (const [, date] of dates) expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
+  it('lets Google-Extended read every page', () => {
+    expect(publicFile('robots.txt')).toMatch(/^User-agent: Google-Extended\nAllow: \/$/m);
+  });
+
   it('turns training crawlers away, and nobody who sends readers', () => {
     const blocked = publicFile('robots.txt')
       .split(/\n\n+/)
@@ -249,7 +296,6 @@ describe('the files a crawler reads', () => {
         'GPTBot',
         'ClaudeBot',
         'CCBot',
-        'Google-Extended',
         'Applebot-Extended',
         'Bytespider',
         'meta-externalagent',
@@ -257,6 +303,7 @@ describe('the files a crawler reads', () => {
     );
     for (const agent of [
       '*',
+      'Google-Extended',
       'Googlebot',
       'Bingbot',
       'ChatGPT-User',

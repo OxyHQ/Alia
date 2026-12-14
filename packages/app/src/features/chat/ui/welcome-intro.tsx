@@ -1,3 +1,4 @@
+import { AboutAlia } from '@/features/chat/ui/about-alia';
 import { useTranslation } from '@/shared/i18n/use-translation';
 import { useColorScheme } from '@/shared/platform/useColorScheme';
 import { GemieAvatar, AmbientField, PARALLAX_DURATION, PARALLAX_EASE } from '@gemies/sdk';
@@ -23,6 +24,9 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
+
+/** What the web shell and the container's header take of the window above the hero's fold. */
+const WEB_CHROME = 96;
 
 /** Milliseconds between revealed characters of the headline. */
 const TYPE_INTERVAL = 55;
@@ -94,8 +98,9 @@ export function WelcomeIntro({
   const { t } = useTranslation();
   const { isDarkColorScheme } = useColorScheme();
   const tokens = useColorTokens();
+  const window = useWindowDimensions();
   // The headline steps up on a tablet or wider window.
-  const wide = useWindowDimensions().width >= 768;
+  const wide = window.width >= 768;
   const { signIn } = useAuth();
   // A route pushed over the intro keeps it mounted; its field stops meanwhile.
   const onShow = useScreenOnShow();
@@ -263,9 +268,15 @@ export function WelcomeIntro({
     />
   );
 
-  const content = (
+  // On the web the intro is alia.onl's home page: its first screen is the hero, and what Alia is
+  // follows below it, in the container's own scroll. A device's intro is the hero alone.
+  const onWeb = Platform.OS === 'web';
+
+  const hero = (
     <View
-      className="flex-1 items-center justify-center px-7 py-6"
+      className="items-center justify-center px-7 py-6"
+      // Sized from the window, never from the content around it, which includes the hero.
+      style={onWeb ? { minHeight: window.height - WEB_CHROME } : { flex: 1 }}
       onLayout={handleStageLayout}
       onPointerMove={handlePointerMove}
     >
@@ -320,6 +331,17 @@ export function WelcomeIntro({
         </Animated.View>
       </View>
     </View>
+  );
+
+  const content = onWeb ? (
+    <View className="w-full">
+      {hero}
+      <Animated.View className="items-center px-7" style={ctaStyle}>
+        <AboutAlia />
+      </Animated.View>
+    </View>
+  ) : (
+    hero
   );
 
   return <>{children({ background, content })}</>;
