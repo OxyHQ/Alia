@@ -32,6 +32,7 @@ const EVERY_CODE: Record<VoiceErrorCode, true> = {
   'transcription-limited': true,
   'transcription-rejected': true,
   'transcription-failed': true,
+  'call-unavailable': true,
 };
 
 describe('voice errors in the app’s languages', () => {

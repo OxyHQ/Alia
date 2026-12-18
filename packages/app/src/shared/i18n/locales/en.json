@@ -672,12 +672,161 @@
       "allow": "Allow",
       "deny": "Deny",
       "resolved": {
-        "allow": "%{tool}: allowed",
-        "deny": "%{tool}: denied",
-        "expired": "%{tool}: timed out"
+        "allow": "%{tool}: approved",
+        "deny": "%{tool}: declined",
+        "expired": "%{tool}: timed out",
+        "allow_session": "%{tool}: allowed for this session",
+        "auto": "%{tool}: allowed, as you did for this session",
+        "cancel": "%{tool}: stopped",
+        "ended": "%{tool}: closed with the turn"
       },
       "sendFailed": "Your answer couldn't be sent. Try again.",
-      "title": "%{agent} wants to run %{tool}"
+      "title": "%{agent} wants to run %{tool}",
+      "bar": {
+        "more": "%{count} more waiting",
+        "replyHint": "Reply below to decline and tell %{agent} why.",
+        "title": "%{agent} is waiting to run %{tool}"
+      },
+      "grant": "Allowed for this session — %{tool}",
+      "option": {
+        "allow": "Approve",
+        "allow_session": "Always allow this session",
+        "cancel": "Stop",
+        "deny": "Decline"
+      },
+      "replyPlaceholder": "Decline and tell %{agent} why…",
+      "revoke": "Revoke"
+    },
+    "checkpoints": {
+      "loadFailed": "Could not load the changes of this conversation",
+      "moreFiles": {
+        "one": "1 more file is not listed",
+        "other": "{{count}} more files are not listed"
+      },
+      "refused": {
+        "already_reverted": "This turn was already reverted",
+        "busy": "The agent is working in that folder. Try when it finishes",
+        "conflict": "Some of these files changed since. Nothing was reverted",
+        "failed": "The revert did not finish. Check the files in the folder",
+        "folder": "This computer no longer allows that folder",
+        "head_moved": "The branch moved since this turn (a commit or a switch), so it cannot be reverted",
+        "ignore_rules_changed": "This turn changed .gitignore, so it cannot be reverted safely",
+        "missing": "That computer no longer has this checkpoint",
+        "offline": "The computer is not connected. Nothing was reverted",
+        "session_not_rewindable": "This session was started in a terminal, and its conversation cannot be taken back",
+        "shared_checkout": "Another agent was writing in the same folder, so these changes cannot be told apart",
+        "unsupported": "A nested repository changed, which cannot be reverted"
+      },
+      "revert": "Revert to before this turn",
+      "revertCancel": "Cancel",
+      "revertConfirm": "Revert",
+      "revertDescription": "Files changed by this turn and any later one go back to how they were before it. The agent starts a new session. Your branch and commits are not touched.",
+      "revertTitle": "Revert these changes?",
+      "reverted": "This turn was reverted",
+      "revertedFiles": {
+        "one": "1 file restored",
+        "other": "{{count}} files restored"
+      },
+      "scope": "Changes shown",
+      "scopeConversation": "Whole conversation",
+      "scopeTurn": "This turn"
+    },
+    "diffComments": {
+      "add": "Add to message",
+      "cancel": "Cancel",
+      "chip": "{{file}}, {{lines}}",
+      "comment": {
+        "current": "Comment on line {{line}}",
+        "removed": "Comment on removed line {{line}}"
+      },
+      "current": {
+        "line": "Line {{line}}",
+        "lines": "Lines {{start}}–{{end}}"
+      },
+      "field": "{{lines}}: your comment",
+      "hint": "Select line numbers to comment on them. Comments are sent with your next message.",
+      "placeholder": "Add a comment…",
+      "remove": "Remove comment, {{lines}}",
+      "removeFrom": "Remove comment on {{file}}, {{lines}}",
+      "removed": {
+        "line": "Removed line {{line}}",
+        "lines": "Removed lines {{start}}–{{end}}"
+      }
+    },
+    "fileChanges": {
+      "binary": "Binary file, no preview",
+      "chip": {
+        "one": "1 file changed",
+        "other": "{{count}} files changed"
+      },
+      "collapseAll": "Collapse all",
+      "copyPath": "Copy path",
+      "expandAll": "Expand all",
+      "layout": "Layout",
+      "noContent": "No changes to the contents",
+      "open": {
+        "one": "Review 1 changed file, +{{additions}} −{{deletions}}",
+        "other": "Review {{count}} changed files, +{{additions}} −{{deletions}}"
+      },
+      "operation": {
+        "add": "Added",
+        "delete": "Deleted",
+        "rename": "Renamed",
+        "update": "Modified"
+      },
+      "renamedFrom": "Renamed from {{path}}",
+      "showMore": {
+        "one": "Show 1 more line",
+        "other": "Show {{count}} more lines"
+      },
+      "split": "Split",
+      "stats": "{{additions}} lines added, {{deletions}} lines removed",
+      "summary": {
+        "one": "1 file changed, +{{additions}} −{{deletions}}",
+        "other": "{{count}} files changed, +{{additions}} −{{deletions}}"
+      },
+      "title": "Changes",
+      "tooLarge": "Too large to show here",
+      "unified": "Unified",
+      "unrecorded": "The agent did not record what changed in this file",
+      "wrap": "Wrap lines"
+    },
+    "fileTree": {
+      "label": "Changed files",
+      "open": "Show the changes to {{path}}"
+    },
+    "find": {
+      "count": "{{current}} of {{total}}",
+      "loadedOnly": "Only the messages loaded here are searched.",
+      "newer": "Next match",
+      "none": "No matches",
+      "older": "Previous match",
+      "placeholder": "Find in conversation"
+    },
+    "followUp": {
+      "queued": "Waiting to send your message…",
+      "steering": "Sending your reply to {{agent}}…"
+    },
+    "actionApproval": {
+      "send": "Send",
+      "approve": "Approve",
+      "reject": "Reject",
+      "status": {
+        "pending": "Pending approval",
+        "approved": "Approved",
+        "executing": "Sending…",
+        "executed": "Completed",
+        "failed": "Failed",
+        "rejected": "Rejected",
+        "expired": "Expired"
+      },
+      "sent": "Sent",
+      "decisionFailed": "Your decision couldn’t be saved. Try again."
+    },
+    "turns": {
+      "attachment": "Attachment",
+      "loadEarlier": "Load earlier messages",
+      "title": "Jump to a turn"
     }
   },
   "credits": {
@@ -1068,7 +1217,8 @@
       "transcription-unavailable": "Dictation is not available right now",
       "transcription-limited": "Dictation has reached its limit for now — try again later",
       "transcription-rejected": "That recording could not be transcribed",
-      "transcription-failed": "Dictation failed — try again"
+      "transcription-failed": "Dictation failed — try again",
+      "call-unavailable": "That call is not ringing any more"
     },
     "controls": {
       "connecting": "Connecting…",
@@ -1759,5 +1909,35 @@
       "terms": "Terms",
       "source": "Source code"
     }
+  },
+  "planCard": {
+    "collapse": "Collapse plan",
+    "copy": "Copy plan",
+    "download": "Download plan as Markdown",
+    "downloadFailed": "Couldn't download the plan",
+    "expand": "Expand plan"
+  },
+  "work": {
+    "copy": "Copy output",
+    "declined": "Declined",
+    "exitCode": "Exit code {{code}}",
+    "failed": "Failed",
+    "failedCount": {
+      "one": "1 failed",
+      "other": "{{count}} failed"
+    },
+    "interrupted": "Stopped",
+    "jumpToLatest": "Jump to latest",
+    "noOutput": "No output",
+    "outputTruncated": "Earlier output not shown",
+    "steps": {
+      "one": "1 step",
+      "other": "{{count}} steps"
+    },
+    "waitingOutput": "No output yet",
+    "worked": "Worked · {{steps}}",
+    "workedFor": "Worked for {{elapsed}} · {{steps}}",
+    "working": "Working · {{steps}}",
+    "workingFor": "Working for {{elapsed}} · {{steps}}"
   }
 }

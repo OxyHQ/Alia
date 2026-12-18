@@ -674,10 +674,159 @@
       "resolved": {
         "allow": "%{tool}: permitido",
         "deny": "%{tool}: denegado",
-        "expired": "%{tool}: sin respuesta a tiempo"
+        "expired": "%{tool}: sin respuesta a tiempo",
+        "allow_session": "%{tool}: permitido en esta sesión",
+        "auto": "%{tool}: permitido, como indicaste para esta sesión",
+        "cancel": "%{tool}: detenido",
+        "ended": "%{tool}: cerrado con el turno"
       },
       "sendFailed": "No se pudo enviar tu respuesta. Inténtalo de nuevo.",
-      "title": "%{agent} quiere ejecutar %{tool}"
+      "title": "%{agent} quiere ejecutar %{tool}",
+      "bar": {
+        "more": "%{count} más esperando",
+        "replyHint": "Responde abajo para rechazar y decirle a %{agent} por qué.",
+        "title": "%{agent} espera para ejecutar %{tool}"
+      },
+      "grant": "Permitido en esta sesión — %{tool}",
+      "option": {
+        "allow": "Aprobar",
+        "allow_session": "Permitir siempre en esta sesión",
+        "cancel": "Detener",
+        "deny": "Rechazar"
+      },
+      "replyPlaceholder": "Rechaza y dile a %{agent} por qué…",
+      "revoke": "Revocar"
+    },
+    "checkpoints": {
+      "loadFailed": "No se pudieron cargar los cambios de esta conversación",
+      "moreFiles": {
+        "one": "Hay 1 archivo más sin listar",
+        "other": "Hay {{count}} archivos más sin listar"
+      },
+      "refused": {
+        "already_reverted": "Este turno ya se revirtió",
+        "busy": "El agente está trabajando en esa carpeta. Prueba cuando termine",
+        "conflict": "Algunos de estos archivos han cambiado desde entonces. No se revirtió nada",
+        "failed": "La reversión no terminó. Revisa los archivos de la carpeta",
+        "folder": "Este equipo ya no permite esa carpeta",
+        "head_moved": "La rama se movió desde este turno (un commit o un cambio de rama), así que no se puede revertir",
+        "ignore_rules_changed": "Este turno cambió .gitignore, así que no se puede revertir con seguridad",
+        "missing": "Ese equipo ya no tiene este punto de control",
+        "offline": "El equipo no está conectado. No se revirtió nada",
+        "session_not_rewindable": "Esta sesión empezó en una terminal y su conversación no se puede deshacer",
+        "shared_checkout": "Otro agente escribía en la misma carpeta, así que estos cambios no se pueden separar",
+        "unsupported": "Cambió un repositorio anidado, que no se puede revertir"
+      },
+      "revert": "Volver a antes de este turno",
+      "revertCancel": "Cancelar",
+      "revertConfirm": "Revertir",
+      "revertDescription": "Los archivos que cambiaron este turno y los siguientes vuelven a como estaban antes. El agente empieza una sesión nueva. Tu rama y tus commits no se tocan.",
+      "revertTitle": "¿Revertir estos cambios?",
+      "reverted": "Este turno se revirtió",
+      "revertedFiles": {
+        "one": "1 archivo restaurado",
+        "other": "{{count}} archivos restaurados"
+      },
+      "scope": "Cambios mostrados",
+      "scopeConversation": "Toda la conversación",
+      "scopeTurn": "Este turno"
+    },
+    "diffComments": {
+      "add": "Añadir al mensaje",
+      "cancel": "Cancelar",
+      "chip": "{{file}}, {{lines}}",
+      "comment": {
+        "current": "Comentar la línea {{line}}",
+        "removed": "Comentar la línea eliminada {{line}}"
+      },
+      "current": {
+        "line": "Línea {{line}}",
+        "lines": "Líneas {{start}}–{{end}}"
+      },
+      "field": "{{lines}}: tu comentario",
+      "hint": "Selecciona números de línea para comentarlas. Los comentarios se envían con tu próximo mensaje.",
+      "placeholder": "Añade un comentario…",
+      "remove": "Quitar el comentario, {{lines}}",
+      "removeFrom": "Quitar el comentario de {{file}}, {{lines}}",
+      "removed": {
+        "line": "Línea eliminada {{line}}",
+        "lines": "Líneas eliminadas {{start}}–{{end}}"
+      }
+    },
+    "fileChanges": {
+      "binary": "Archivo binario, sin vista previa",
+      "chip": {
+        "one": "1 archivo cambiado",
+        "other": "{{count}} archivos cambiados"
+      },
+      "collapseAll": "Contraer todo",
+      "copyPath": "Copiar ruta",
+      "expandAll": "Expandir todo",
+      "layout": "Disposición",
+      "noContent": "Sin cambios en el contenido",
+      "open": {
+        "one": "Revisar 1 archivo cambiado, +{{additions}} −{{deletions}}",
+        "other": "Revisar {{count}} archivos cambiados, +{{additions}} −{{deletions}}"
+      },
+      "operation": {
+        "add": "Añadido",
+        "delete": "Eliminado",
+        "rename": "Renombrado",
+        "update": "Modificado"
+      },
+      "renamedFrom": "Renombrado desde {{path}}",
+      "showMore": {
+        "one": "Mostrar 1 línea más",
+        "other": "Mostrar {{count}} líneas más"
+      },
+      "split": "Dividida",
+      "stats": "{{additions}} líneas añadidas, {{deletions}} líneas eliminadas",
+      "summary": {
+        "one": "1 archivo cambiado, +{{additions}} −{{deletions}}",
+        "other": "{{count}} archivos cambiados, +{{additions}} −{{deletions}}"
+      },
+      "title": "Cambios",
+      "tooLarge": "Demasiado grande para mostrarlo aquí",
+      "unified": "Unificada",
+      "unrecorded": "El agente no registró qué cambió en este archivo",
+      "wrap": "Ajustar líneas"
+    },
+    "fileTree": {
+      "label": "Archivos modificados",
+      "open": "Ver los cambios de {{path}}"
+    },
+    "find": {
+      "count": "{{current}} de {{total}}",
+      "loadedOnly": "Solo se busca en los mensajes cargados aquí.",
+      "newer": "Coincidencia siguiente",
+      "none": "Sin coincidencias",
+      "older": "Coincidencia anterior",
+      "placeholder": "Buscar en la conversación"
+    },
+    "followUp": {
+      "queued": "Esperando para enviar tu mensaje…",
+      "steering": "Enviando tu respuesta a {{agent}}…"
+    },
+    "actionApproval": {
+      "send": "Enviar",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "status": {
+        "pending": "Pendiente de aprobación",
+        "approved": "Aprobado",
+        "executing": "En curso…",
+        "executed": "Completado",
+        "failed": "Fallido",
+        "rejected": "Rechazado",
+        "expired": "Caducado"
+      },
+      "sent": "Enviado",
+      "decisionFailed": "Tu decisión no se pudo guardar. Inténtalo de nuevo."
+    },
+    "turns": {
+      "attachment": "Adjunto",
+      "loadEarlier": "Cargar mensajes anteriores",
+      "title": "Ir a un turno"
     }
   },
   "credits": {
@@ -1068,7 +1217,8 @@
       "transcription-unavailable": "El dictado no está disponible ahora mismo",
       "transcription-limited": "El dictado ha llegado a su límite por ahora: inténtalo más tarde",
       "transcription-rejected": "No se pudo transcribir esa grabación",
-      "transcription-failed": "Falló el dictado: inténtalo de nuevo"
+      "transcription-failed": "Falló el dictado: inténtalo de nuevo",
+      "call-unavailable": "Esa llamada ya no está sonando"
     },
     "controls": {
       "connecting": "Conectando…",
@@ -1759,5 +1909,35 @@
       "terms": "Términos",
       "source": "Código fuente"
     }
+  },
+  "planCard": {
+    "collapse": "Contraer el plan",
+    "copy": "Copiar el plan",
+    "download": "Descargar el plan en Markdown",
+    "downloadFailed": "No se pudo descargar el plan",
+    "expand": "Desplegar el plan"
+  },
+  "work": {
+    "copy": "Copiar salida",
+    "declined": "Rechazado",
+    "exitCode": "Código de salida {{code}}",
+    "failed": "Falló",
+    "failedCount": {
+      "one": "1 con error",
+      "other": "{{count}} con error"
+    },
+    "interrupted": "Detenido",
+    "jumpToLatest": "Ir a lo último",
+    "noOutput": "Sin salida",
+    "outputTruncated": "No se muestra la salida anterior",
+    "steps": {
+      "one": "1 paso",
+      "other": "{{count}} pasos"
+    },
+    "waitingOutput": "Aún sin salida",
+    "worked": "Trabajó · {{steps}}",
+    "workedFor": "Trabajó durante {{elapsed}} · {{steps}}",
+    "working": "Trabajando · {{steps}}",
+    "workingFor": "Trabajando durante {{elapsed}} · {{steps}}"
   }
 }
