@@ -6,7 +6,7 @@
       "name": "alia-monorepo",
       "dependencies": {
         "@oxy.so/bloom": "24.5.0",
-        "@oxy.so/core": "7.92.0",
+        "@oxy.so/core": "7.94.0",
         "@oxy.so/services": "15.4.0",
         "@tanstack/react-query": "^5.107.1",
         "@tanstack/react-query-persist-client": "^5.107.1",
@@ -31,8 +31,8 @@
         "@oxy.so/app-preset": "6.9.4",
         "@oxy.so/bloom": "24.5.0",
         "@oxy.so/bloom-data": "0.6.0",
-        "@oxy.so/contracts": "7.30.0",
-        "@oxy.so/core": "7.92.0",
+        "@oxy.so/contracts": "7.31.0",
+        "@oxy.so/core": "7.94.0",
         "@oxy.so/expo-splash": "^1.1.0",
         "@oxy.so/services": "15.4.0",
         "@oxy.so/stickers": "^0.2.3",
@@ -119,8 +119,8 @@
     "@shopify/react-native-skia",
   ],
   "overrides": {
-    "@oxy.so/contracts": "7.30.0",
-    "@oxy.so/core": "7.92.0",
+    "@oxy.so/contracts": "7.31.0",
+    "@oxy.so/core": "7.94.0",
     "@oxy.so/mcp": "1.4.2",
     "@oxy.so/protocol": "1.11.1",
     "@oxy.so/services": "15.4.0",
@@ -464,9 +464,9 @@
 
     "@oxy.so/bloom-data": ["@oxy.so/bloom-data@0.6.0", "", { "peerDependencies": { "react": ">=19.0.0" } }, "sha512-qjsRYmbjHN7q/isKhSDVu19DXoty1k3IX1mmZas8sIybIIdUkO/6CiK4ilb7iyrekWT9SFSq0yBePlYhVU2mdw=="],
 
-    "@oxy.so/contracts": ["@oxy.so/contracts@7.30.0", "", { "dependencies": { "zod": "^4.6.7" } }, "sha512-TAVUHnP7wK9yxEKjdvF8/Ov/2k/bNbeOh4Ie0XmXIXMzTZTM32841upUq06oXRDBhmWqA64jT9pL+clr6BJJgA=="],
+    "@oxy.so/contracts": ["@oxy.so/contracts@7.31.0", "", { "dependencies": { "zod": "^4.6.7" } }, "sha512-aAIXzLBvEJN8ETgzH/H1i8KY7yVZudR2L7HJCoQJrHyXOO+7bJSbUKSltxvxahisEMWbZROgIwGupE7YI/ZnSQ=="],
 
-    "@oxy.so/core": ["@oxy.so/core@7.92.0", "", { "dependencies": { "@noble/ciphers": "^2.5.0", "@noble/curves": "^2.5.0", "@noble/hashes": "^2.5.0", "@oxy.so/contracts": "^7.30.0", "@oxy.so/protocol": "^1.11.1", "@oxy.so/telemetry": "^2.2.0", "@scure/bip39": "^2.4.0", "buffer": "^6.0.3", "express-rate-limit": "^8.7.5", "helmet": "^8.3.0", "invariant": "^2.2.4", "jwt-decode": "^4.0.0", "socket.io-client": "^4.8.4", "tldts": "^7.4.19", "zod": "^4.6.7" }, "peerDependencies": { "@aws-sdk/credential-provider-ini": ">=3.973.16 <4", "@aws-sdk/credential-provider-node": ">=3.972.83 <4", "@react-native-async-storage/async-storage": "<4.0.0", "expo-crypto": "<59.0.0", "expo-secure-store": "<59.0.0", "express": "^4.0.0 || ^5.0.0" }, "optionalPeers": ["@aws-sdk/credential-provider-ini", "@aws-sdk/credential-provider-node", "@react-native-async-storage/async-storage", "expo-crypto", "expo-secure-store", "express"] }, "sha512-2lmTDDqIj4/56Ee7z1qSnmnuooysl+0UXd4lybzz9C0y2267c13V1ojeof9VV+4IjaKZAOJIw20Dgtz2/XoqtA=="],
+    "@oxy.so/core": ["@oxy.so/core@7.94.0", "", { "dependencies": { "@noble/ciphers": "^2.5.0", "@noble/curves": "2.5.0", "@noble/hashes": "2.5.0", "@oxy.so/contracts": "^7.31.0", "@oxy.so/protocol": "^1.11.1", "@oxy.so/telemetry": "^2.2.0", "@scure/bip39": "2.5.0", "buffer": "^6.0.3", "express-rate-limit": "^8.7.5", "helmet": "^8.3.0", "invariant": "^2.2.4", "jwt-decode": "^4.0.0", "socket.io-client": "^4.8.4", "tldts": "^7.4.19", "zod": "^4.6.7" }, "peerDependencies": { "@aws-sdk/credential-provider-ini": ">=3.973.16 <4", "@aws-sdk/credential-provider-node": ">=3.972.83 <4", "@react-native-async-storage/async-storage": "<4.0.0", "expo-crypto": "<59.0.0", "expo-secure-store": "<59.0.0", "express": "^4.0.0 || ^5.0.0" }, "optionalPeers": ["@aws-sdk/credential-provider-ini", "@aws-sdk/credential-provider-node", "@react-native-async-storage/async-storage", "expo-crypto", "expo-secure-store", "express"] }, "sha512-Dw/Sbr8zGU/DmFp0G5rs+x5k8yHVZB+b9vWXe1I6nmJodqVOTa03RuOhcmkJt6p5K+gVJvwjC5FcoIi5AMcN9g=="],
 
     "@oxy.so/doctor": ["@oxy.so/doctor@1.12.0", "", { "dependencies": { "semver": "^7.7.4" }, "bin": { "oxy-doctor": "src/cli.mjs", "oxy-pinned-bun": "src/pinned-bun.mjs", "oxy-doctor-i18n": "src/i18n-cli.mjs", "oxy-doctor-web-budget": "src/web-budget-cli.mjs", "oxy-emulator-preflight": "src/emulator-preflight.mjs", "oxy-doctor-expo-android": "src/expo-android.mjs" } }, "sha512-pxbPoCLgy9gc73LlBzR8HXbsNrocH1HB/JVVs2LLoSkeO+6L9+SpZc8rucWBTaqbu72MuOP2gJafwaAf+VwSkA=="],
 
@@ -588,7 +588,7 @@
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.1.1", "", {}, "sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA=="],
 
-    "@scure/bip39": ["@scure/bip39@2.4.0", "", { "dependencies": { "@noble/hashes": "2.4.0" } }, "sha512-82dxFbZUYboyOf0AXiydsQrFQ5Q4h9mX+O2UkE91ROYmsc0BKMGZLwDmy96Jpa2+vrtoxomjUhy1RPIgH/r2nA=="],
+    "@scure/bip39": ["@scure/bip39@2.5.0", "", { "dependencies": { "@noble/hashes": "2.5.0" } }, "sha512-xkr8ksnPEvrofXL/xO/hPejbGKQgWY7+trEyCOdV7ZcY+mZFbTHCgZEcEaRg73gU8UXXl1NxAlNRKwalsksLnA=="],
 
     "@shopify/flash-list": ["@shopify/flash-list@2.3.2", "", { "peerDependencies": { "@babel/runtime": "*", "react": "*", "react-native": "*" } }, "sha512-vQnd0y0Ag11yzS30llaeCrtIU3xYTMe7KEOP3dveLImnVjQEUw6BEg1+Ztja6aODlVNz1BpvxtlQ5eZGxiLwKw=="],
 
@@ -1731,8 +1731,6 @@
     "@react-native/metro-config/metro-config": ["metro-config@0.84.4", "", { "dependencies": { "connect": "^3.6.5", "flow-enums-runtime": "^0.0.6", "jest-validate": "^29.7.0", "metro": "0.84.4", "metro-cache": "0.84.4", "metro-core": "0.84.4", "metro-runtime": "0.84.4", "yaml": "^2.6.1" } }, "sha512-PMotGDjXcXLWo2TMRH+VR99phFNgYTwqh4OoieIKK3yTJa1Jmkl+fZJxDO0jfBvNF+WESHciHvpNuBtXaF3B0Q=="],
 
     "@react-native/metro-config/metro-runtime": ["metro-runtime@0.84.4", "", { "dependencies": { "@babel/runtime": "^7.25.0", "flow-enums-runtime": "^0.0.6" } }, "sha512-Jibypds4g7AhzdRKY+kDoj51s5EXMwgyp5ddtlreDAsWefMdOx+agWqgm0H2XSZ/ueanHHVM89fnf5OJnlxa8Q=="],
-
-    "@scure/bip39/@noble/hashes": ["@noble/hashes@2.4.0", "", {}, "sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA=="],
 
     "@tailwindcss/node/magic-string": ["magic-string@0.30.21", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.5" } }, "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ=="],
 
