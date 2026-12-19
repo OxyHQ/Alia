@@ -60,7 +60,7 @@ describe('the environment surface', () => {
     }
   });
 
-  it('uses no GitHub variable and only the Cloudflare deploy secrets', () => {
+  it('uses no GitHub variable and only the Cloudflare deploy secrets and the release test account', () => {
     const workflows = join(REPO, '.github', 'workflows');
     const secrets = new Set<string>();
     for (const name of readdirSync(workflows)) {
@@ -68,7 +68,12 @@ describe('the environment surface', () => {
       expect(text, `${name} reads a GitHub variable`).not.toMatch(/\$\{\{\s*vars\./);
       for (const [, secret] of text.matchAll(/secrets\.([A-Z][A-Z0-9_]*)/g)) secrets.add(secret);
     }
-    expect([...secrets].sort()).toEqual(['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN']);
+    // The test account's password: the Android release signs it in for its signed-in smoke on an emulator (oxy#2785).
+    expect([...secrets].sort()).toEqual([
+      'CLOUDFLARE_ACCOUNT_ID',
+      'CLOUDFLARE_API_TOKEN',
+      'OXY_TEST_ACCOUNT_PASSWORD',
+    ]);
   });
 
   it('has one copy of the Oxy client id: the OTA workflow reads it from the app file', () => {
