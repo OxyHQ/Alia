@@ -48,8 +48,8 @@
     "@oxy.so/bloom": "24.5.0",
     "@oxy.so/core": "7.94.0",
     "@oxy.so/services": "15.4.0",
-    "@tanstack/react-query": "^5.107.1",
-    "@tanstack/react-query-persist-client": "^5.107.1",
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-query-persist-client": "^5.108.9",
     "zustand": "^5.1.0"
   },
   "overrides": {
