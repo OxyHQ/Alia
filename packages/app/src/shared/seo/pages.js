@@ -86,6 +86,15 @@ export const FOOTER_LINKS = [
 ];
 
 /**
+ * The rest of the Oxy ecosystem the footer points to. A name is the same in every language, so it
+ * is not a catalogue key (like `Oxy` beside `about.footer.madeBy`). Each is a plain, followed link:
+ * the Worker writes it into the HTML and the app draws it after hydration, both without `rel`.
+ *
+ * @type {{ name: string, href: `https://${string}` }[]}
+ */
+export const ECOSYSTEM_LINKS = [{ name: 'Mention', href: 'https://mention.org/' }];
+
+/**
  * Every public, indexable page, by its path. Any other route of the app is somebody's own (an
  * account screen, a link carrying a token) and is served `noindex`. The words are catalogue keys,
  * so the server (English) and the screen (the reader's language) say the same thing.

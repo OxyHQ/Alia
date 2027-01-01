@@ -8,6 +8,7 @@ import {
   canonicalPath,
   canonicalUrl,
   DOWNLOAD_SECTIONS,
+  ECOSYSTEM_LINKS,
   FOOTER_LINKS,
   HOME_SECTIONS,
   MAKER_URL,
@@ -128,9 +129,10 @@ const sections = (list) =>
     .join('');
 
 const footer = () =>
-  `<footer><p>${escapeHtml(t('about.footer.madeBy'))} ${link(MAKER_URL, 'Oxy')}.</p><nav>${FOOTER_LINKS.map(
-    ({ labelKey, href }) => link(href, t(labelKey)),
-  ).join(' ')}</nav></footer>`;
+  `<footer><p>${escapeHtml(t('about.footer.madeBy'))} ${link(MAKER_URL, 'Oxy')}.</p><nav>${[
+    ...FOOTER_LINKS.map(({ labelKey, href }) => link(href, t(labelKey))),
+    ...ECOSYSTEM_LINKS.map(({ name, href }) => link(href, name)),
+  ].join(' ')}</nav></footer>`;
 
 /**
  * Each public page's words: what stands first (`hero`) and what follows below it. The app's screen

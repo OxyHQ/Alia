@@ -2,7 +2,7 @@ import { useTranslation } from '@/shared/i18n/use-translation';
 import { Text } from '@oxy.so/bloom/typography';
 import { Link } from 'expo-router';
 import { View } from 'react-native';
-import { FOOTER_LINKS, MAKER_URL, type PageSection } from './pages';
+import { ECOSYSTEM_LINKS, FOOTER_LINKS, MAKER_URL, type PageSection } from './pages';
 
 /**
  * A public page's sections, as the app draws them: the same words, from the same list, that the
@@ -46,6 +46,11 @@ export function PageFooter() {
         {FOOTER_LINKS.map(({ labelKey, href }) => (
           <Link key={href} href={href} className="text-sm text-foreground underline">
             {t(labelKey)}
+          </Link>
+        ))}
+        {ECOSYSTEM_LINKS.map(({ name, href }) => (
+          <Link key={href} href={href} className="text-sm text-foreground underline">
+            {name}
           </Link>
         ))}
       </View>

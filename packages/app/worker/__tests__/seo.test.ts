@@ -276,7 +276,22 @@ describe('the words of a public page', () => {
       { 1: 'https://oxy.so/transparency/legal/health-privacy/', 2: 'Consumer Health Data Privacy' },
       { 1: 'https://oxy.so/transparency/legal/terms/', 2: 'Terms' },
       { 1: 'https://github.com/OxyHQ/Alia', 2: 'Source code' },
+      { 1: 'https://mention.org/', 2: 'Mention' },
     ]);
+  });
+
+  it('link Mention and Oxy as plain anchors the crawler follows, each once', async () => {
+    const root = rootOf(await (await get('/')).text());
+    for (const [href, label] of [
+      ['https://mention.org/', 'Mention'],
+      ['https://oxy.so/', 'Oxy'],
+    ]) {
+      expect(root.split(`<a href="${href}">`).length - 1, href).toBe(1);
+      expect(root).toContain(`<a href="${href}">${label}</a>`);
+    }
+    for (const anchor of root.match(/<a\b[^>]*>/g) ?? []) {
+      expect(anchor).not.toMatch(/nofollow|\brel=/i);
+    }
   });
 
   it('are kept to the public pages', async () => {
